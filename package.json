@@ -1,0 +1,24 @@
+{
+  "name": "talanar",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,magenta \"npm run dev -w @talanar/backend\" \"npm run dev -w @talanar/frontend\"",
+    "dev:frontend": "npm run dev -w @talanar/frontend",
+    "dev:backend": "npm run dev -w @talanar/backend",
+    "build": "npm run build -w @talanar/backend && npm run build -w @talanar/frontend",
+    "test": "npm run test -w @talanar/backend && npm run test -w @talanar/frontend",
+    "typecheck": "npm run typecheck -w @talanar/backend && npm run typecheck -w @talanar/frontend",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "storybook": "npm run storybook -w @talanar/frontend",
+    "build-storybook": "npm run build-storybook -w @talanar/frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "oxlint": "^1.96.0"
+  }
+}
