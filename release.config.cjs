@@ -2,6 +2,20 @@ const hasGitHubToken = Boolean(
   process.env.GITHUB_TOKEN || process.env.GH_TOKEN,
 );
 
+const CHANGELOG_TYPES = [
+  { type: "feat", section: "Новые возможности" },
+  { type: "fix", section: "Исправления" },
+  { type: "perf", section: "Производительность" },
+  { type: "refactor", section: "Рефакторинг" },
+  { type: "docs", section: "Документация" },
+  { type: "style", section: "Стиль" },
+  { type: "test", section: "Тесты" },
+  { type: "build", section: "Сборка" },
+  { type: "ci", section: "CI" },
+  { type: "revert", section: "Откаты" },
+  { type: "chore", hidden: true },
+];
+
 const plugins = [
   [
     "@semantic-release/exec",
@@ -10,7 +24,15 @@ const plugins = [
       prepareCmd: "node scripts/bump-version.mjs ${nextRelease.version}",
     },
   ],
-  "@semantic-release/release-notes-generator",
+  [
+    "@semantic-release/release-notes-generator",
+    {
+      preset: "conventionalcommits",
+      presetConfig: {
+        types: CHANGELOG_TYPES,
+      },
+    },
+  ],
   [
     "@semantic-release/changelog",
     {

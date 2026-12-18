@@ -21,17 +21,22 @@
     "build-storybook": "npm run build-storybook -w @talanar/frontend",
     "release:patch": "node scripts/release.mjs patch",
     "release:minor": "node scripts/release.mjs minor",
-    "release:major": "node scripts/release.mjs major"
+    "release:major": "node scripts/release.mjs major",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "^11.0.1",
     "@semantic-release/github": "^12.0.11",
     "@semantic-release/release-notes-generator": "^14.1.1",
     "concurrently": "^10.1.0",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
     "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-prettier": "^5.5.7",
+    "husky": "^9.1.7",
     "oxlint": "^1.96.0",
     "prettier": "^3.10.3",
     "semantic-release": "^25.0.9",
