@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 const RELEASE_TYPES = ["patch", "minor", "major"];
 const BRANCH = "production";
 const releaseType = process.argv[2];
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 
 if (!RELEASE_TYPES.includes(releaseType)) {
   console.error("Usage: npm run release:<patch|minor|major>");
@@ -49,7 +48,14 @@ if (status) {
 }
 
 for (const script of ["lint", "typecheck", "test", "build"]) {
-  run(npmCommand, ["run", script]);
+  const result = spawnSync("npm", ["run", script], {
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
+
+  if (result.status !== 0) {
+    fail(`Command failed: npm run ${script}`);
+  }
 }
 
 const semanticReleasePath = fileURLToPath(
