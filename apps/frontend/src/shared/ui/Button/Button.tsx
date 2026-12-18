@@ -1,7 +1,13 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { FC, ReactElement } from "react";
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
+import MuiButton from "@mui/material/Button";
 
-export function Button({ type = 'button', ...props }: ButtonProps) {
-  return <button type={type} {...props} />;
-}
+import type { ButtonProps } from "./button.types";
+
+export const Button: FC<ButtonProps> = ({
+  variant = "contained",
+  color = "primary",
+  ...props
+}): ReactElement => {
+  return <MuiButton variant={variant} color={color} {...props} />;
+};

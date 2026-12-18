@@ -16,13 +16,16 @@
     "typecheck": "npm run typecheck -w @talanar/backend && npm run typecheck -w @talanar/frontend",
     "typecheck:turbo": "turbo run typecheck",
     "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
+    "lint:fix": "prettier --write \"apps/**/*.{ts,tsx,mts,js}\" && oxlint --fix",
     "storybook": "npm run storybook -w @talanar/frontend",
     "build-storybook": "npm run build-storybook -w @talanar/frontend"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-prettier": "^5.5.7",
     "oxlint": "^1.96.0",
+    "prettier": "^3.10.3",
     "turbo": "^2.11.17"
   }
 }

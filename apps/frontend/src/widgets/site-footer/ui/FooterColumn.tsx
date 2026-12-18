@@ -1,32 +1,68 @@
-import { Link } from 'react-router';
+import { observer } from "mobx-react-lite";
+import type { FC, ReactElement } from "react";
+import { Link } from "react-router";
 
-import type { FooterGroup } from '../model/footerLinks';
+import { useAuthStore } from "@/entities/auth";
+import { useTranslation } from "@/shared/i18n";
 
-type FooterColumnProps = {
-  group: FooterGroup;
+import { Box, Link as MuiLink, Stack, Typography } from "@mui/material";
+
+import type { FooterColumnProps } from "./footerColumn.types";
+
+const FooterColumnComponent: FC<FooterColumnProps> = ({
+  group,
+}): ReactElement | null => {
+  const { t } = useTranslation();
+  const authStore = useAuthStore();
+  const title = t(group.titleKey);
+  const visibleLinks = group.links.filter(
+    (link) => !link.requiresAuth || Boolean(authStore.user),
+  );
+
+  if (visibleLinks.length === 0) {
+    return null;
+  }
+
+  return (
+    <Box component="nav" aria-label={title}>
+      <Typography
+        variant="overline"
+        component="h2"
+        color="primary.light"
+        sx={{ display: "block", mb: 1.5 }}
+      >
+        {title}
+      </Typography>
+      <Stack component="ul" spacing={1} sx={{ m: 0, p: 0, listStyle: "none" }}>
+        {visibleLinks.map((link) => (
+          <Box component="li" key={link.labelKey}>
+            {link.to.startsWith("/") ? (
+              <MuiLink
+                component={Link}
+                to={link.to}
+                variant="body2"
+                color="text.secondary"
+                sx={{ textDecoration: "none" }}
+              >
+                {t(link.labelKey)}
+              </MuiLink>
+            ) : (
+              <MuiLink
+                href={link.to}
+                variant="body2"
+                color="text.secondary"
+                sx={{ textDecoration: "none" }}
+              >
+                {t(link.labelKey)}
+              </MuiLink>
+            )}
+          </Box>
+        ))}
+      </Stack>
+    </Box>
+  );
 };
 
-export function FooterColumn({ group }: FooterColumnProps) {
-  return (
-    <nav className="site-footer__group" aria-label={group.title}>
-      <h2 className="site-footer__heading">{group.title}</h2>
-      <ul className="site-footer__list">
-        {group.links.map((link) =>
-          link.to.startsWith('/') ? (
-            <li key={link.label}>
-              <Link to={link.to} className="site-footer__link">
-                {link.label}
-              </Link>
-            </li>
-          ) : (
-            <li key={link.label}>
-              <a href={link.to} className="site-footer__link">
-                {link.label}
-              </a>
-            </li>
-          ),
-        )}
-      </ul>
-    </nav>
-  );
-}
+export const FooterColumn: FC<FooterColumnProps> = observer(
+  FooterColumnComponent,
+);

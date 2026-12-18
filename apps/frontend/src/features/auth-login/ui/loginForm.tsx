@@ -1,0 +1,129 @@
+import { observer } from "mobx-react-lite";
+import type { FC, ReactElement } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Link } from "react-router";
+
+import { AUTH_ERROR_MESSAGES, useAuthStore } from "@/entities/auth";
+import { ROUTES } from "@/shared/config";
+import { useTranslation } from "@/shared/i18n";
+import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
+
+import {
+  Alert,
+  Box,
+  Button,
+  Link as MuiLink,
+  TextField,
+  Typography,
+} from "@mui/material";
+
+import { INITIAL_LOGIN_FORM_VALUES } from "./loginForm.constants";
+import type { LoginFormValues } from "./loginForm.types";
+import { loginSchema } from "./loginForm.utils";
+import { yupResolver } from "@hookform/resolvers/yup";
+
+const LoginFormComponent: FC = (): ReactElement => {
+  const { t } = useTranslation();
+  const store = useAuthStore();
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    defaultValues: INITIAL_LOGIN_FORM_VALUES,
+    resolver: yupResolver(loginSchema),
+  });
+
+  const submitForm = handleSubmit(async (values): Promise<void> => {
+    await store.login(values);
+  });
+
+  return (
+    <Box
+      component="form"
+      noValidate
+      onSubmit={(event) => {
+        store.clearError();
+        void submitForm(event);
+      }}
+      sx={{
+        maxWidth: 520,
+        p: { xs: 2.5, md: 3.5 },
+        border: `1px solid ${BORDER_COLORS.subtle}`,
+        borderRadius: `${RADII.xl}px`,
+        background: SURFACE_COLORS.glass,
+        display: "grid",
+        gap: 2.5,
+      }}
+    >
+      {store.error && (
+        <Alert severity="error" variant="outlined">
+          {t(AUTH_ERROR_MESSAGES[store.error])}
+        </Alert>
+      )}
+
+      <Controller
+        control={control}
+        name="login"
+        render={({ field }) => (
+          <TextField
+            {...field}
+            fullWidth
+            required
+            autoComplete="username"
+            label={t("auth.fields.login.label")}
+            placeholder={t("auth.fields.login.placeholder")}
+            error={Boolean(errors.login)}
+            helperText={
+              errors.login?.message ? t(errors.login.message) : undefined
+            }
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="password"
+        render={({ field }) => (
+          <TextField
+            {...field}
+            fullWidth
+            required
+            type="password"
+            autoComplete="current-password"
+            label={t("auth.fields.password.label")}
+            placeholder={t("auth.fields.password.placeholder")}
+            error={Boolean(errors.password)}
+            helperText={
+              errors.password?.message ? t(errors.password.message) : undefined
+            }
+          />
+        )}
+      />
+
+      <Box>
+        <Button
+          type="submit"
+          variant="contained"
+          size="large"
+          disabled={store.isLoading}
+        >
+          {t("auth.login.submit")}
+        </Button>
+      </Box>
+
+      <Typography variant="body2" color="text.secondary">
+        {t("auth.login.noAccount")}{" "}
+        <MuiLink
+          component={Link}
+          to={`${ROUTES.account}?mode=register`}
+          underline="hover"
+        >
+          {t("auth.login.registerLink")}
+        </MuiLink>
+      </Typography>
+    </Box>
+  );
+};
+
+export const LoginForm: FC = observer(LoginFormComponent);

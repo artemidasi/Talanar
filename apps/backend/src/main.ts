@@ -1,12 +1,35 @@
-import { NestFactory } from '@nestjs/core';
-
-import { AppModule } from './app.module.js';
+import { AppModule } from "./app.module.js";
+import { flattenValidationErrors } from "./common/validation.utils.js";
+import { BadRequestException, ValidationPipe } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.setGlobalPrefix('api');
-  app.enableCors({ origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173' });
+  app.setGlobalPrefix("api");
+  const corsOrigins = (
+    process.env.CORS_ORIGIN ?? "http://localhost:5173,http://127.0.0.1:5173"
+  )
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.enableCors({
+    origin: corsOrigins,
+    credentials: true,
+  });
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      exceptionFactory: (errors) =>
+        new BadRequestException({
+          code: "VALIDATION_ERROR",
+          message: "Validation failed",
+          errors: flattenValidationErrors(errors),
+        }),
+    }),
+  );
 
   const port = Number(process.env.PORT) || 3000;
   await app.listen(port);

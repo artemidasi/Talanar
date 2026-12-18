@@ -1,20 +1,23 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import type { FC, ReactElement } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
-import { AppLayout } from '@/app/layouts/AppLayout';
-import { HomePage } from '@/pages/home';
-import { WorldMapPage } from '@/pages/world-map';
-import { ROUTES } from '@/shared/config';
+import { AppLayout } from "@/app/layouts/appLayout";
+import { AboutPage } from "@/pages/about";
+import { AccountPage } from "@/pages/account";
+import { MainPage } from "@/pages/main";
+import { ROUTES } from "@/shared/config";
 
-export function AppRouter() {
+export const AppRouter: FC = (): ReactElement => {
   return (
     <BrowserRouter>
       <Routes>
         <Route element={<AppLayout />}>
-          <Route path={ROUTES.home} element={<HomePage />} />
-          <Route path={ROUTES.worldMap} element={<WorldMapPage />} />
+          <Route path={ROUTES.main} element={<MainPage />} />
+          <Route path={ROUTES.about} element={<AboutPage />} />
+          <Route path={ROUTES.account} element={<AccountPage />} />
         </Route>
-        <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
+        <Route path="*" element={<Navigate to={ROUTES.main} replace />} />
       </Routes>
     </BrowserRouter>
   );
-}
+};

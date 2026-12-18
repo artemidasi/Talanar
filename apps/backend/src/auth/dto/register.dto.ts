@@ -1,0 +1,25 @@
+import {
+  AUTH_LOGIN_MAX_LENGTH,
+  AUTH_LOGIN_MIN_LENGTH,
+  AUTH_LOGIN_PATTERN,
+  AUTH_PASSWORD_MAX_LENGTH,
+  AUTH_PASSWORD_MIN_LENGTH,
+} from "../auth.constants.js";
+import { IsString, Length, Matches } from "class-validator";
+
+export class RegisterDto {
+  @IsString({ message: "login must be a string" })
+  @Length(AUTH_LOGIN_MIN_LENGTH, AUTH_LOGIN_MAX_LENGTH, {
+    message: `login must be between ${AUTH_LOGIN_MIN_LENGTH} and ${AUTH_LOGIN_MAX_LENGTH} characters`,
+  })
+  @Matches(AUTH_LOGIN_PATTERN, {
+    message: "login must contain only letters, digits and underscore",
+  })
+  login!: string;
+
+  @IsString({ message: "password must be a string" })
+  @Length(AUTH_PASSWORD_MIN_LENGTH, AUTH_PASSWORD_MAX_LENGTH, {
+    message: `password must be between ${AUTH_PASSWORD_MIN_LENGTH} and ${AUTH_PASSWORD_MAX_LENGTH} characters`,
+  })
+  password!: string;
+}

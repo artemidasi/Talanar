@@ -1,20 +1,64 @@
-import { NavLink } from 'react-router';
+import { observer } from "mobx-react-lite";
+import type { FC, ReactElement } from "react";
+import { Link, useLocation } from "react-router";
 
-import { MAIN_NAV } from '../model/nav';
+import { hasAudienceFeature, useAudience } from "@/entities/audience";
+import { useAuthStore } from "@/entities/auth";
+import { useTranslation } from "@/shared/i18n";
 
-export function SiteNav() {
-  return (
-    <nav className="nav" aria-label="Основная навигация">
-      {MAIN_NAV.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end}
-          className={({ isActive }) => (isActive ? 'nav__link nav__link--active' : 'nav__link')}
-        >
-          {item.label}
-        </NavLink>
-      ))}
-    </nav>
+import { Button, Stack } from "@mui/material";
+
+import { MAIN_NAV } from "../model/nav.constants";
+
+const SiteNavComponent: FC = (): ReactElement | null => {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const { audience } = useAudience();
+  const authStore = useAuthStore();
+  const visibleItems = MAIN_NAV.filter(
+    (item) =>
+      (!item.feature || hasAudienceFeature(audience, item.feature)) &&
+      (!item.requiresAuth || Boolean(authStore.user)),
   );
-}
+
+  if (visibleItems.length === 0) {
+    return null;
+  }
+
+  return (
+    <Stack
+      component="nav"
+      direction="row"
+      spacing={0.5}
+      useFlexGap
+      aria-label={t("nav.label")}
+      sx={{ flexWrap: "wrap", alignItems: "center" }}
+    >
+      {visibleItems.map((item) => {
+        const isActive = item.end
+          ? pathname === item.to
+          : pathname.startsWith(item.to);
+
+        return (
+          <Button
+            key={item.to}
+            component={Link}
+            to={item.to}
+            size="small"
+            variant={isActive ? "contained" : "text"}
+            color="primary"
+            sx={{
+              minWidth: 0,
+              px: 1.5,
+              color: isActive ? "primary.contrastText" : "text.secondary",
+            }}
+          >
+            {t(item.labelKey)}
+          </Button>
+        );
+      })}
+    </Stack>
+  );
+};
+
+export const SiteNav: FC = observer(SiteNavComponent);

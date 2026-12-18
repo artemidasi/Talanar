@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "import", "react", "jest", "unicorn", "oxc"],
+  "jsPlugins": ["eslint-plugin-perfectionist", "eslint-plugin-prettier"],
   "env": {
     "browser": true,
     "node": true,
@@ -12,11 +13,111 @@
     "perf": "warn"
   },
   "rules": {
+    "no-empty": "off",
     "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "typescript/no-empty-object-type": "off",
     "typescript/no-explicit-any": "warn",
     "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }],
+    "react/exhaustive-deps": "off",
+    "react/only-export-components": "off",
+    "react/react-in-jsx-scope": "off",
     "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
-    "react/react-in-jsx-scope": "off"
+
+    "prettier/prettier": ["error", { "semi": true }],
+
+    "perfectionist/sort-imports": [
+      "error",
+      {
+        "type": "alphabetical",
+        "ignoreCase": true,
+        "newlinesBetween": 1,
+        "groups": [
+          "node-group",
+          "react-group",
+          "absolute-group",
+          "map-group",
+          "style-group",
+          "store-group",
+          "features-group",
+          "entities-group",
+          "shared-group"
+        ],
+        "customGroups": [
+          {
+            "groupName": "node-group",
+            "elementNamePattern": "(node)"
+          },
+          {
+            "groupName": "style-group",
+            "elementNamePattern": "(@mui|@dartcom)"
+          },
+          {
+            "groupName": "react-group",
+            "elementNamePattern": "(react)"
+          },
+          {
+            "groupName": "map-group",
+            "elementNamePattern": "(react-map-gl|maplibre-gl)"
+          },
+          {
+            "groupName": "store-group",
+            "elementNamePattern": "(mobx)"
+          },
+          {
+            "groupName": "absolute-group",
+            "elementNamePattern": "(@/)"
+          },
+          {
+            "groupName": "features-group",
+            "elementNamePattern": "(features)"
+          },
+          {
+            "groupName": "entities-group",
+            "elementNamePattern": "(entities)"
+          },
+          {
+            "groupName": "shared-group",
+            "elementNamePattern": "(shared)"
+          }
+        ],
+        "partitionByNewLine": false
+      }
+    ],
+
+    "perfectionist/sort-exports": [
+      "error",
+      {
+        "type": "alphabetical",
+        "ignoreCase": true,
+        "newlinesBetween": 1,
+        "groups": ["lib-group", "config-group", "store-group", "ui-group"],
+        "customGroups": [
+          {
+            "groupName": "store-group",
+            "elementNamePattern": "(store)"
+          },
+          {
+            "groupName": "lib-group",
+            "elementNamePattern": "(lib|types|utils)"
+          },
+          {
+            "groupName": "config-group",
+            "elementNamePattern": "(config|constants)"
+          },
+          {
+            "groupName": "ui-group",
+            "elementNamePattern": "(ui)"
+          }
+        ],
+        "partitionByNewLine": false
+      }
+    ]
   },
-  "ignorePatterns": ["**/dist/**", "**/coverage/**", "**/storybook-static/**", "**/*.d.ts"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/coverage/**",
+    "**/storybook-static/**",
+    "**/.freebuff/**",
+    "**/*.d.ts"
+  ]
 }

@@ -1,31 +1,85 @@
-import { FOOTER_GROUPS } from '../model/footerLinks';
-import { FooterColumn } from './FooterColumn';
+import { observer } from "mobx-react-lite";
+import type { FC, ReactElement } from "react";
 
-const CURRENT_YEAR = new Date().getFullYear();
+import { hasAudienceFeature, useAudience } from "@/entities/audience";
+import { useTranslation } from "@/shared/i18n";
+import { BORDER_COLORS, SURFACE_COLORS } from "@/shared/theme";
 
-export function SiteFooter() {
+import { Box, Container, Divider, Typography } from "@mui/material";
+
+import { FOOTER_GROUPS } from "../model/footerLinks.constants";
+import { FooterColumn } from "./footerColumn";
+import { CURRENT_YEAR } from "./siteFooter.constants";
+import { SocialLinks } from "./socialLinks";
+
+const SiteFooterComponent: FC = (): ReactElement => {
+  const { t } = useTranslation();
+  const { audience } = useAudience();
+  const showIndividualLinks = hasAudienceFeature(audience, "individualContent");
+
   return (
-    <footer className="site-footer">
-      <div className="site-footer__inner">
-        <div className="site-footer__brand">
-          <p className="site-footer__title">Таланар</p>
-          <p className="site-footer__note">
-            Фантастический мир для настольных ролевых игр по D&amp;D.
-          </p>
-        </div>
+    <Box
+      component="footer"
+      sx={{
+        borderTop: `1px solid ${BORDER_COLORS.subtle}`,
+        background: SURFACE_COLORS.glass,
+      }}
+    >
+      <Container maxWidth="lg">
+        <Box
+          sx={{
+            py: 5,
+            display: "grid",
+            gap: 4,
+            gridTemplateColumns: showIndividualLinks
+              ? { xs: "1fr", md: "minmax(200px, 1fr) 2fr" }
+              : "1fr",
+          }}
+        >
+          <Box>
+            <Typography
+              variant="h6"
+              component="p"
+              sx={{ mb: 0.5, letterSpacing: "0.08em" }}
+            >
+              {t("common.brand")}
+            </Typography>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ maxWidth: 300 }}
+            >
+              {t("footer.note")}
+            </Typography>
+            <SocialLinks />
+          </Box>
 
-        <div className="site-footer__groups">
-          {FOOTER_GROUPS.map((group) => (
-            <FooterColumn key={group.title} group={group} />
-          ))}
-        </div>
-      </div>
-
-      <div className="site-footer__bottom">
-        <p>
-          <small>© {CURRENT_YEAR} Таланар</small>
-        </p>
-      </div>
-    </footer>
+          {showIndividualLinks && (
+            <Box
+              sx={{
+                display: "grid",
+                gap: 3,
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(3, minmax(0, 1fr))",
+                },
+              }}
+            >
+              {FOOTER_GROUPS.map((group) => (
+                <FooterColumn key={group.titleKey} group={group} />
+              ))}
+            </Box>
+          )}
+        </Box>
+      </Container>
+      <Divider />
+      <Container maxWidth="lg">
+        <Typography variant="caption" color="text.secondary" sx={{ py: 2 }}>
+          {t("footer.copyright", { year: CURRENT_YEAR })}
+        </Typography>
+      </Container>
+    </Box>
   );
-}
+};
+
+export const SiteFooter: FC = observer(SiteFooterComponent);

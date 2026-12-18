@@ -1,14 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from "@storybook/react";
 
-import { Button } from './Button';
+import { Button } from "./button";
 
 const meta = {
-  title: 'Shared/Button',
+  title: "Shared/Button",
   component: Button,
-  tags: ['autodocs'],
+  tags: ["autodocs"],
   args: {
-    children: 'Кнопка',
-    className: 'button',
+    children: "Кнопка",
   },
 } satisfies Meta<typeof Button>;
 

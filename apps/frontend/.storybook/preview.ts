@@ -1,11 +1,15 @@
-import type { Preview } from '@storybook/react-vite';
+import type { Preview } from "@storybook/react-vite";
+import { createElement } from "react";
 
-import '../src/app/styles/global.css';
+import { AppThemeProvider } from "../src/app/providers/appThemeProvider";
 
 const preview: Preview = {
   parameters: {
-    layout: 'centered',
+    layout: "centered",
   },
+  decorators: [
+    (Story) => createElement(AppThemeProvider, null, createElement(Story)),
+  ],
 };
 
 export default preview;

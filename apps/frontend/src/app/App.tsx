@@ -1,5 +1,19 @@
-import { AppRouter } from './router/AppRouter';
+import { useEffect } from "react";
+import type { FC, ReactElement } from "react";
 
-export function App() {
-  return <AppRouter />;
-}
+import { authStore } from "@/entities/auth";
+
+import { AppThemeProvider } from "./providers/appThemeProvider";
+import { AppRouter } from "./router/appRouter";
+
+export const App: FC = (): ReactElement => {
+  useEffect(() => {
+    void authStore.fetchMe();
+  }, []);
+
+  return (
+    <AppThemeProvider>
+      <AppRouter />
+    </AppThemeProvider>
+  );
+};
