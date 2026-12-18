@@ -69,3 +69,17 @@ run(process.execPath, [semanticReleasePath, "--no-ci"], {
     RELEASE_TYPE: releaseType,
   },
 });
+
+run("git", ["fetch", "origin"]);
+run("git", ["switch", "develop"]);
+
+const fastForward = spawnSync("git", ["merge", "--ff-only", "production"], {
+  stdio: "inherit",
+});
+
+if (fastForward.status !== 0) {
+  run("git", ["merge", "production", "--no-edit"]);
+}
+
+run("git", ["push", "origin", "develop"]);
+console.log("Release complete. develop is synced with production.");
