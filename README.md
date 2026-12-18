@@ -35,8 +35,25 @@ apps/
 | `npm test` | Jest в обоих приложениях |
 | `npm run lint` | oxlint по всему репозиторию |
 | `npm run storybook` | Storybook на 6006 |
+| `npm run release:patch` | релиз patch-версии из ветки `production` |
+| `npm run release:minor` | релиз minor-версии из ветки `production` |
+| `npm run release:major` | релиз major-версии из ветки `production` |
 
 Frontend проксирует `/api` на `http://localhost:3000`, поэтому запросы к backend идут с того же origin.
+
+## Релизы
+
+Разработка ведётся в ветке `develop`. Релиз делается вручную из ветки `production` с помощью semantic-release:
+
+```bash
+git switch production
+git merge develop
+npm run release:patch   # или release:minor, release:major
+```
+
+Команда релиза сначала проверяет, что вы на ветке `production` и рабочая копия чистая, затем запускает `lint`, `typecheck`, `test` и `build`. После этого semantic-release поднимает версию в корне и в обоих приложениях (`package.json` и `package-lock.json`), обновляет `CHANGELOG.md`, создаёт релизный коммит и git-тег и отправляет их в `origin`. Если задан `GITHUB_TOKEN` или `GH_TOKEN`, также создаётся GitHub Release.
+
+Первый релиз будет версии `1.0.0` — так работает semantic-release при отсутствии предыдущих тегов. Дальше `release:patch`, `release:minor` и `release:major` поднимают версию на соответствующий уровень. Для понятного changelog желательно писать коммиты в формате Conventional Commits (`feat: ...`, `fix: ...`).
 
 ## Закрытые разделы
 

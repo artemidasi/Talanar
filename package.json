@@ -18,14 +18,23 @@
     "lint": "oxlint",
     "lint:fix": "prettier --write \"apps/**/*.{ts,tsx,mts,js}\" && oxlint --fix",
     "storybook": "npm run storybook -w @talanar/frontend",
-    "build-storybook": "npm run build-storybook -w @talanar/frontend"
+    "build-storybook": "npm run build-storybook -w @talanar/frontend",
+    "release:patch": "node scripts/release.mjs patch",
+    "release:minor": "node scripts/release.mjs minor",
+    "release:major": "node scripts/release.mjs major"
   },
   "devDependencies": {
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/git": "^11.0.1",
+    "@semantic-release/github": "^12.0.11",
+    "@semantic-release/release-notes-generator": "^14.1.1",
     "concurrently": "^10.1.0",
     "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-prettier": "^5.5.7",
     "oxlint": "^1.96.0",
     "prettier": "^3.10.3",
+    "semantic-release": "^25.0.9",
     "turbo": "^2.11.17"
   }
 }
