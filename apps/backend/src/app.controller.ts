@@ -1,13 +1,12 @@
-import { Controller, Get } from '@nestjs/common';
-
-import { AppService } from './app.service.js';
-import type { HealthResponse } from './app.service.js';
+import { AppService } from "./app.service.js";
+import type { HealthResponse } from "./app.types.js";
+import { Controller, Get } from "@nestjs/common";
 
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get('health')
+  @Get("health")
   getHealth(): HealthResponse {
     return this.appService.getHealth();
   }

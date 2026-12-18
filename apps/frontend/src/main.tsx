@@ -1,13 +1,17 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
-import { App } from '@/app/App';
-import '@/app/styles/global.css';
+import "@fontsource-variable/manrope/index.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/700.css";
 
-const container = document.getElementById('root');
+import { App } from "@/app/app";
+import "@/app/styles/global.css";
+
+const container = document.getElementById("root");
 
 if (!container) {
-  throw new Error('Root element #root not found');
+  throw new Error("Root element #root not found");
 }
 
 createRoot(container).render(

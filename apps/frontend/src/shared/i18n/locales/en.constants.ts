@@ -1,0 +1,364 @@
+import type { TranslationSchema } from "../i18n.types";
+
+export const en = {
+  common: {
+    brand: "Talanar",
+  },
+  nav: {
+    label: "Main navigation",
+    about: "About the project",
+    account: "Personal account",
+    home: "About the project",
+    masterSession: "For masters",
+    playerCharacter: "For players",
+  },
+  language: {
+    label: "Site language",
+    ru: "Russian",
+    en: "English",
+  },
+  audience: {
+    label: "Site version",
+    individual: "Individuals",
+    legal: "Legal entities",
+  },
+  auth: {
+    fields: {
+      login: {
+        label: "Login",
+        placeholder: "For example, master",
+      },
+      password: {
+        label: "Password",
+        placeholder: "Enter your password",
+      },
+      confirmPassword: {
+        label: "Confirm password",
+        placeholder: "Repeat your password",
+      },
+    },
+    login: {
+      eyebrow: "Sign in",
+      title: "Sign in to your account",
+      lead: "Sign in to create sessions and characters.",
+      submit: "Sign in",
+      noAccount: "No account?",
+      registerLink: "Register",
+    },
+    register: {
+      eyebrow: "Registration",
+      title: "Create an account",
+      lead: "Choose a login and password. An account is needed to work with sessions and characters.",
+      submit: "Register",
+      haveAccount: "Already have an account?",
+      loginLink: "Sign in",
+    },
+    actions: {
+      login: "Sign in",
+      register: "Register",
+      logout: "Sign out",
+    },
+    errors: {
+      loginRequired: "Enter a login.",
+      loginLength: "Login must be from 3 to 32 characters long.",
+      loginFormat:
+        "Login can contain only Latin letters, digits, and underscore.",
+      passwordRequired: "Enter a password.",
+      passwordLength: "Password must be from 6 to 64 characters long.",
+      confirmRequired: "Repeat the password.",
+      confirmMismatch: "Passwords do not match.",
+      invalidCredentials: "Invalid login or password.",
+      loginAlreadyExists: "A user with this login already exists.",
+      unauthorized: "You need to sign in.",
+      validationError: "Check that the fields are filled in correctly.",
+      networkError: "Could not reach the server. Try again.",
+      unknownError: "Something went wrong. Try again.",
+    },
+  },
+  home: {
+    hero: {
+      eyebrow: "D&D · Fantasy world of Talanar",
+      title: "Tabletop role-playing games in the world of Talanar",
+      lead: "Talanar is a fictional fantasy world for tabletop role-playing games in the Dungeons & Dragons system. Here masters prepare sessions, and players create characters for future stories.",
+      primaryCta: "Create a session",
+      secondaryCta: "Create a character",
+      panelLabel: "World at a glance",
+      panelMark: "D&D · Talanar",
+      panelTitle: "World of Talanar",
+      panelText: "A fantasy setting with its own history, regions, and rules.",
+      panelTagAdventures: "Adventures",
+      panelTagCampaigns: "Campaigns",
+      panelTagCharacters: "Characters",
+    },
+    quickNav: {
+      label: "Page sections",
+      about: "About the project",
+      formats: "Game formats",
+      start: "Start a game",
+      master: "About the master",
+    },
+    about: {
+      title: "About the project",
+      lead: "The project brings together the world of Talanar and the games that take place in it. Masters prepare one-shot adventures and full campaigns, and players create characters.",
+      features: {
+        world: {
+          title: "World",
+          text: "A fantasy setting with its own history, regions, and rules.",
+        },
+        games: {
+          title: "Games",
+          text: "Tabletop D&D sessions for friends, families, and small groups.",
+        },
+        sessions: {
+          title: "Sessions",
+          text: "One-shot adventures and full campaigns for different groups.",
+        },
+      },
+    },
+    formats: {
+      title: "Game formats",
+      lead: "You can start with your first game or book a private session for your group. The master will help choose the story and format.",
+      items: {
+        private: {
+          title: "Private games",
+          text: "Private sessions for friends, families, or small groups: the story, format, and length are tailored to the players.",
+        },
+        intro: {
+          title: "Introduction to D&D",
+          text: "Games for beginners: the master explains the rules and helps everyone join the story from the first turn.",
+        },
+      },
+    },
+    start: {
+      title: "Start a game",
+      lead: "Choose your role: the master creates a session, and the player creates a character. These are the first steps before the game begins.",
+      master: {
+        title: "For masters",
+        text: "Choose a one-shot adventure or a full campaign and fill in the basic details.",
+        cta: "Create a session",
+      },
+      player: {
+        title: "For players",
+        text: "Create a character: enter a name, race, class, and a short backstory.",
+        cta: "Create a character",
+      },
+    },
+    master: {
+      title: "About the master",
+      lead: "The games are run by the master of Talanar. He creates stories, prepares characters, and runs sessions so that both beginners and experienced players can join in.",
+      points: {
+        story: {
+          title: "Stories and world",
+          text: "The master prepares stories and characters based on the world of Talanar.",
+        },
+        experience: {
+          title: "For any experience",
+          text: "Both beginners and experienced players can join the game.",
+        },
+      },
+    },
+    cta: {
+      title: "Ready to start a game?",
+      text: "Create a session as a master or a character as a player — start with what suits you best.",
+      master: "Create a session",
+      player: "Create a character",
+    },
+  },
+  main: {
+    eyebrow: "Talanar portal",
+    title: "News and sections",
+    lead: "News of the world of Talanar and quick links to the main sections of the site.",
+    start: "Start a game",
+    feed: {
+      title: "News",
+      soon: "Soon",
+      placeholderTitle: "The first news item will appear here",
+      placeholderText:
+        "This block is ready for news about the world, games, and sessions. Stay tuned for updates.",
+      topics: {
+        world: "World",
+        games: "Games",
+        sessions: "Sessions",
+      },
+    },
+    links: {
+      title: "Main sections",
+      about: "About the project",
+      aboutText: "The world of Talanar, game formats, and the master.",
+      master: "For masters",
+      masterText: "Create a session: game format and basic details.",
+      player: "For players",
+      playerText: "Create a character for future adventures.",
+      auth: "Sign in and register",
+      authText:
+        "Personal account: sign in or create an account to work with sessions and characters.",
+    },
+  },
+  account: {
+    eyebrow: "Personal account",
+    title: "Personal account",
+    leadAuth: "Hello, {{login}}. Here you can create a session or a character.",
+    leadGuest: "Sign in or register to create sessions and characters.",
+    auth: {
+      label: "Sign in or register",
+      loginTab: "Sign in",
+      registerTab: "Register",
+    },
+    roles: {
+      label: "Choose your role",
+      master: "Master",
+      player: "Player",
+    },
+    sections: {
+      master: "For masters",
+      player: "For players",
+    },
+    legalNotice:
+      "Sections for masters and players are available in the individual version.",
+  },
+  legal: {
+    eyebrow: "Legal entities",
+    title: "The legal entity version is coming soon",
+    text: "Separate materials and formats for companies are still in progress. For now, you can return to the individual version.",
+    back: "Back to the individual version",
+  },
+  masterSession: {
+    eyebrow: "For masters",
+    title: "Create a session",
+    lead: "Choose the game format and fill in the basic details. This is the first step in preparing a session.",
+    formatLabel: "Game format",
+    formats: {
+      oneShot: {
+        title: "One-shot adventure",
+        text: "A complete story for a single session.",
+      },
+      campaign: {
+        title: "Full campaign",
+        text: "A long story with multiple sessions and plot development.",
+      },
+    },
+    fields: {
+      title: {
+        label: "Title",
+        placeholder: "For example, Shadows of the Old City",
+      },
+      description: {
+        label: "Description",
+        placeholder: "What is the adventure or campaign about?",
+      },
+      maxPlayers: {
+        label: "Number of players",
+      },
+      plannedSessions: {
+        label: "Number of sessions",
+      },
+    },
+    hints: {
+      plannedSessions: "How many sessions the campaign is planned for.",
+    },
+    errors: {
+      formatRequired: "Choose a game format.",
+      titleRequired: "Enter a title.",
+      titleMinLength: "The title must be at least 2 characters long.",
+      titleMaxLength: "The title must be no longer than 80 characters.",
+      descriptionMaxLength:
+        "The description must be no longer than 600 characters.",
+    },
+    submit: "Create a session",
+    success: {
+      eyebrow: "Session created",
+      title: "Session draft is ready",
+      format: "Format",
+      players: "Players",
+      plannedSessions: "Sessions",
+      oneShotFormat: "One-shot adventure",
+      campaignFormat: "Full campaign",
+      createAnother: "Create another",
+    },
+  },
+  playerCharacter: {
+    eyebrow: "For players",
+    title: "Create a character",
+    lead: "Fill in the basic details of your character. You can refine them before the game begins.",
+    fields: {
+      name: {
+        label: "Character name",
+        placeholder: "For example, Lira Windborn",
+      },
+      race: {
+        label: "Race",
+      },
+      characterClass: {
+        label: "Class",
+      },
+      backstory: {
+        label: "Backstory",
+        placeholder: "Briefly about the character, their goals and personality",
+      },
+    },
+    races: {
+      human: "Human",
+      elf: "Elf",
+      dwarf: "Dwarf",
+      halfling: "Halfling",
+      tiefling: "Tiefling",
+      orc: "Half-orc",
+      gnome: "Gnome",
+      other: "Other",
+    },
+    classes: {
+      warrior: "Fighter",
+      mage: "Wizard",
+      rogue: "Rogue",
+      cleric: "Cleric",
+      ranger: "Ranger",
+      bard: "Bard",
+      paladin: "Paladin",
+      barbarian: "Barbarian",
+      other: "Other",
+    },
+    errors: {
+      nameRequired: "Enter the character name.",
+      nameMinLength: "The name must be at least 2 characters long.",
+      nameMaxLength: "The name must be no longer than 60 characters.",
+      raceRequired: "Choose a race.",
+      characterClassRequired: "Choose a class.",
+      backstoryMaxLength:
+        "The backstory must be no longer than 600 characters.",
+    },
+    submit: "Create a character",
+    success: {
+      eyebrow: "Character created",
+      title: "Character is ready",
+      race: "Race",
+      characterClass: "Class",
+      backstory: "Backstory",
+      backstoryEmpty: "Not specified",
+      createAnother: "Create another",
+    },
+  },
+  footer: {
+    note: "A fantasy world for tabletop D&D role-playing games.",
+    groups: {
+      navigation: "Navigation",
+      project: "Project",
+      connection: "Contact",
+    },
+    links: {
+      home: "About the project",
+      masterSession: "For masters",
+      playerCharacter: "For players",
+      aboutMaster: "About the master",
+      sessions: "Sessions",
+      start: "Start a game",
+      contacts: "Contacts",
+      book: "Book a game",
+    },
+    social: {
+      title: "Social media",
+      vk: "VKontakte",
+      youtube: "YouTube",
+    },
+    copyright: "© {{year}} Talanar",
+  },
+} satisfies TranslationSchema;
