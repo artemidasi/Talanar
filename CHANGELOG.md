@@ -1,3 +1,13 @@
+## [1.0.2](https://github.com/artemidasi/Talanar/compare/v1.0.1...v1.0.2) (2026-12-21)
+
+### Исправления
+
+* **backend:** перевести сборку на CommonJS для Vercel ([6667b4f](https://github.com/artemidasi/Talanar/commit/6667b4f02d26f39c94cd15ffb42e09ef00a89454a430fee8874d0640f1c850e7))
+
+### CI
+
+* **release:** настроить Conventional Commits и разделы CHANGELOG ([4f30f3b](https://github.com/artemidasi/Talanar/commit/4f30f3bc1691656ef1aff1fb86d07661b80e6f70267d17e02a84b2417437f12e))
+
 ## [1.0.1](https://github.com/artemidasi/Talanar/compare/v1.0.0...v1.0.1) (2026-12-18)
 
 # 1.0.0 (2026-12-18)
