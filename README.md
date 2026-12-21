@@ -15,7 +15,7 @@ apps/
       entities/        бизнес-сущности (backend-health)
       shared/          переиспользуемый код (ui, lib)
     .storybook/        конфигурация Storybook
-  backend/             NestJS (CommonJS)
+  backend/             NestJS (ESM)
     src/               app.module, контроллер и сервис
 ```
 

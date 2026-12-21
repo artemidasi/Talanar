@@ -2,9 +2,10 @@
   "name": "@talanar/backend",
   "version": "1.0.2",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "nest start --watch",
-    "build": "nest build",
+    "build": "nest build && node ./scripts/writeDistPackage.mjs",
     "start": "nest start",
     "start:prod": "node dist/main.js",
     "typecheck": "tsc --noEmit",
