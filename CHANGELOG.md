@@ -1,3 +1,9 @@
+## [1.0.3](https://github.com/artemidasi/Talanar/compare/v1.0.2...v1.0.3) (2026-12-21)
+
+### Исправления
+
+* **backend:** вернуть ESM-сборку с package.json в dist для Vercel ([6111cf7](https://github.com/artemidasi/Talanar/commit/6111cf7d6b97e4e45c6a1bbc93ca67a9b289feec45a178dba3ada699449ec6a0))
+
 ## [1.0.2](https://github.com/artemidasi/Talanar/compare/v1.0.1...v1.0.2) (2026-12-21)
 
 ### Исправления
