@@ -2,7 +2,6 @@
   "name": "@talanar/backend",
   "version": "1.0.1",
   "private": true,
-  "type": "module",
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
