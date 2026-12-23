@@ -1,10 +1,18 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "import", "react", "jest", "unicorn", "oxc"],
-  "jsPlugins": ["eslint-plugin-perfectionist", "eslint-plugin-prettier"],
+  "plugins": [
+    "typescript",
+    "import",
+    "react",
+    "jest",
+    "unicorn",
+    "oxc"
+  ],
+  "jsPlugins": [
+    "eslint-plugin-perfectionist",
+    "eslint-plugin-prettier"
+  ],
   "env": {
-    "browser": true,
-    "node": true,
     "es2024": true
   },
   "categories": {
@@ -14,88 +22,136 @@
   },
   "rules": {
     "no-empty": "off",
-    "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
     "typescript/no-empty-object-type": "off",
     "typescript/no-explicit-any": "warn",
-    "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }],
+    "typescript/no-extraneous-class": [
+      "warn",
+      {
+        "allowWithDecorator": true
+      }
+    ],
     "react/exhaustive-deps": "off",
     "react/only-export-components": "off",
     "react/react-in-jsx-scope": "off",
-    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
-
-    "prettier/prettier": ["error", { "semi": true }],
-
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": [
+          "**/*.css",
+          "dotenv/config"
+        ]
+      }
+    ],
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "import/no-empty-named-blocks": "error",
+    "import/no-mutable-exports": "error",
+    "import/consistent-type-specifier-style": [
+      "error",
+      "prefer-top-level"
+    ],
+    "import/newline-after-import": [
+      "error",
+      {
+        "count": 1
+      }
+    ],
+    "prettier/prettier": "error",
     "perfectionist/sort-imports": [
       "error",
       {
         "type": "alphabetical",
+        "order": "asc",
         "ignoreCase": true,
         "newlinesBetween": 1,
+        "partitionByNewLine": false,
         "groups": [
           "node-group",
           "react-group",
-          "absolute-group",
-          "map-group",
+          "nest-group",
           "style-group",
           "store-group",
+          "external",
+          "app-group",
+          "pages-group",
+          "widgets-group",
           "features-group",
           "entities-group",
-          "shared-group"
+          "shared-group",
+          "relative-group",
+          "unknown"
         ],
         "customGroups": [
           {
             "groupName": "node-group",
-            "elementNamePattern": "(node)"
-          },
-          {
-            "groupName": "style-group",
-            "elementNamePattern": "(@mui|@dartcom)"
+            "elementNamePattern": "^node:"
           },
           {
             "groupName": "react-group",
-            "elementNamePattern": "(react)"
+            "elementNamePattern": "^react(-dom|-router|-hook-form|-i18next)?(/|$)"
           },
           {
-            "groupName": "map-group",
-            "elementNamePattern": "(react-map-gl|maplibre-gl)"
+            "groupName": "nest-group",
+            "elementNamePattern": "^@nestjs/"
+          },
+          {
+            "groupName": "style-group",
+            "elementNamePattern": "^(@mui|@emotion|@fontsource)"
           },
           {
             "groupName": "store-group",
-            "elementNamePattern": "(mobx)"
+            "elementNamePattern": "^(mobx|mobx-react-lite)(/|$)"
           },
           {
-            "groupName": "absolute-group",
-            "elementNamePattern": "(@/)"
+            "groupName": "app-group",
+            "elementNamePattern": "^@/app(/|$)"
+          },
+          {
+            "groupName": "pages-group",
+            "elementNamePattern": "^@/pages(/|$)"
+          },
+          {
+            "groupName": "widgets-group",
+            "elementNamePattern": "^@/widgets(/|$)"
           },
           {
             "groupName": "features-group",
-            "elementNamePattern": "(features)"
+            "elementNamePattern": "^@/features(/|$)"
           },
           {
             "groupName": "entities-group",
-            "elementNamePattern": "(entities)"
+            "elementNamePattern": "^@/entities(/|$)"
           },
           {
             "groupName": "shared-group",
-            "elementNamePattern": "(shared)"
+            "elementNamePattern": "^@/shared(/|$)"
+          },
+          {
+            "groupName": "relative-group",
+            "elementNamePattern": "^\\.\\.?/"
           }
-        ],
-        "partitionByNewLine": false
+        ]
       }
     ],
-
     "perfectionist/sort-exports": [
       "error",
       {
         "type": "alphabetical",
         "ignoreCase": true,
         "newlinesBetween": 1,
-        "groups": ["lib-group", "config-group", "store-group", "ui-group"],
+        "groups": [
+          "lib-group",
+          "config-group",
+          "store-group",
+          "ui-group"
+        ],
         "customGroups": [
-          {
-            "groupName": "store-group",
-            "elementNamePattern": "(store)"
-          },
           {
             "groupName": "lib-group",
             "elementNamePattern": "(lib|types|utils)"
@@ -103,6 +159,10 @@
           {
             "groupName": "config-group",
             "elementNamePattern": "(config|constants)"
+          },
+          {
+            "groupName": "store-group",
+            "elementNamePattern": "(store)"
           },
           {
             "groupName": "ui-group",
@@ -113,11 +173,59 @@
       }
     ]
   },
+  "overrides": [
+    {
+      "files": [
+        "apps/frontend/src/**/*.ts",
+        "apps/frontend/src/**/*.tsx"
+      ],
+      "env": {
+        "browser": true
+      },
+      "rules": {
+        "import/no-nodejs-modules": "error"
+      }
+    },
+    {
+      "files": [
+        "apps/backend/src/**/*.ts"
+      ],
+      "env": {
+        "node": true
+      }
+    },
+    {
+      "files": [
+        "apps/**/*.test.ts",
+        "apps/**/*.test.tsx",
+        "apps/**/*.spec.ts"
+      ],
+      "env": {
+        "jest": true
+      }
+    },
+    {
+      "files": [
+        "scripts/**/*.mjs",
+        "apps/backend/scripts/**/*.mjs",
+        "apps/frontend/vite.config.ts",
+        "apps/frontend/.storybook/**/*.ts",
+        "apps/frontend/jest/**/*.cjs",
+        "apps/backend/jest.config.cjs",
+        "apps/frontend/jest.config.cjs",
+        "*.config.cjs"
+      ],
+      "env": {
+        "node": true
+      }
+    }
+  ],
   "ignorePatterns": [
     "**/dist/**",
     "**/coverage/**",
     "**/storybook-static/**",
     "**/.freebuff/**",
-    "**/*.d.ts"
+    "**/*.d.ts",
+    "**/src/generated/**"
   ]
 }
