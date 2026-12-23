@@ -1,6 +1,7 @@
+import { Injectable } from "@nestjs/common";
+
 import { SERVICE_NAME } from "./app.constants.js";
 import type { HealthResponse } from "./app.types.js";
-import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class AppService {

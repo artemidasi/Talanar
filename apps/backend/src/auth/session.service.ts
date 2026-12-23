@@ -1,40 +1,50 @@
 import { randomBytes } from "node:crypto";
 
+import { Injectable } from "@nestjs/common";
+
+import { PrismaService } from "../prisma/prisma.service.js";
 import { SESSION_TTL_SECONDS } from "./auth.constants.js";
 import type { SessionRecord } from "./auth.types.js";
 import { hashSessionId } from "./auth.utils.js";
-import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class SessionService {
-  private readonly sessions = new Map<string, SessionRecord>();
+  constructor(private readonly prisma: PrismaService) {}
 
-  createSession(userId: string): string {
+  async createSession(userId: string): Promise<string> {
     const sessionId = randomBytes(32).toString("base64url");
     const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
 
-    this.sessions.set(hashSessionId(sessionId), { userId, expiresAt });
+    await this.prisma.session.create({
+      data: {
+        idHash: hashSessionId(sessionId),
+        userId,
+        expiresAt,
+      },
+    });
 
     return sessionId;
   }
 
-  findSession(sessionId: string): SessionRecord | null {
-    const sessionKey = hashSessionId(sessionId);
-    const session = this.sessions.get(sessionKey);
+  async findSession(sessionId: string): Promise<SessionRecord | null> {
+    const idHash = hashSessionId(sessionId);
+    const session = await this.prisma.session.findUnique({ where: { idHash } });
 
     if (!session) {
       return null;
     }
 
     if (session.expiresAt.getTime() <= Date.now()) {
-      this.sessions.delete(sessionKey);
+      await this.prisma.session.deleteMany({ where: { idHash } });
       return null;
     }
 
-    return session;
+    return { userId: session.userId, expiresAt: session.expiresAt };
   }
 
-  deleteSession(sessionId: string): void {
-    this.sessions.delete(hashSessionId(sessionId));
+  async deleteSession(sessionId: string): Promise<void> {
+    await this.prisma.session.deleteMany({
+      where: { idHash: hashSessionId(sessionId) },
+    });
   }
 }

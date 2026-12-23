@@ -19,5 +19,7 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "types": ["node", "jest"]
-  }
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "prisma7.config.ts"]
 }

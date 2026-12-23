@@ -1,3 +1,5 @@
+import { IsString, Length, Matches } from "class-validator";
+
 import {
   AUTH_LOGIN_MAX_LENGTH,
   AUTH_LOGIN_MIN_LENGTH,
@@ -5,7 +7,6 @@ import {
   AUTH_PASSWORD_MAX_LENGTH,
   AUTH_PASSWORD_MIN_LENGTH,
 } from "../auth.constants.js";
-import { IsString, Length, Matches } from "class-validator";
 
 export class RegisterDto {
   @IsString({ message: "login must be a string" })

@@ -1,8 +1,10 @@
-import { AppController } from "./app.controller.js";
-import { AppService } from "./app.service.js";
-import { beforeEach, describe, expect, it } from "@jest/globals";
 import { Test } from "@nestjs/testing";
 import type { TestingModule } from "@nestjs/testing";
+
+import { beforeEach, describe, expect, it } from "@jest/globals";
+
+import { AppController } from "./app.controller.js";
+import { AppService } from "./app.service.js";
 
 describe("AppController", () => {
   let controller: AppController;

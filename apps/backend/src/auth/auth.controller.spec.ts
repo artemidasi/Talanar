@@ -1,3 +1,9 @@
+import type { HttpAdapterHost } from "@nestjs/core";
+
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+
+import type { PrismaService } from "../prisma/prisma.service.js";
+import { createFakePrisma } from "../testing/fakePrisma.js";
 import {
   DEMO_USER_LOGIN,
   DEMO_USER_PASSWORD,
@@ -7,8 +13,6 @@ import {
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
 import { SessionService } from "./session.service.js";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import type { HttpAdapterHost } from "@nestjs/core";
 
 describe("AuthController", () => {
   let authService: AuthService;
@@ -17,9 +21,11 @@ describe("AuthController", () => {
   let clearCookie: jest.Mock;
   let controller: AuthController;
 
-  beforeEach(() => {
-    authService = new AuthService();
-    sessionService = new SessionService();
+  beforeEach(async () => {
+    const prisma = createFakePrisma() as unknown as PrismaService;
+    authService = new AuthService(prisma);
+    await authService.onModuleInit();
+    sessionService = new SessionService(prisma);
     setCookie = jest.fn();
     clearCookie = jest.fn();
     const adapterHost = {
@@ -28,9 +34,9 @@ describe("AuthController", () => {
     controller = new AuthController(authService, sessionService, adapterHost);
   });
 
-  it("sets an httpOnly session cookie on login", () => {
+  it("sets an httpOnly session cookie on login", async () => {
     const response = {};
-    const result = controller.login(
+    const result = await controller.login(
       { login: DEMO_USER_LOGIN, password: DEMO_USER_PASSWORD },
       undefined,
       response,
@@ -50,12 +56,14 @@ describe("AuthController", () => {
       path: "/",
       maxAge: SESSION_TTL_SECONDS,
     });
-    expect(sessionService.findSession(sessionId)?.userId).toBe(result.user.id);
+    expect((await sessionService.findSession(sessionId))?.userId).toBe(
+      result.user.id,
+    );
   });
 
-  it("replaces the previous session on a new login", () => {
+  it("replaces the previous session on a new login", async () => {
     const firstResponse = {};
-    controller.login(
+    await controller.login(
       { login: DEMO_USER_LOGIN, password: DEMO_USER_PASSWORD },
       undefined,
       firstResponse,
@@ -63,29 +71,29 @@ describe("AuthController", () => {
     const firstSessionId = setCookie.mock.calls[0][2] as string;
 
     const secondResponse = {};
-    controller.login(
+    await controller.login(
       { login: DEMO_USER_LOGIN, password: DEMO_USER_PASSWORD },
       firstSessionId,
       secondResponse,
     );
 
-    expect(sessionService.findSession(firstSessionId)).toBeNull();
+    expect(await sessionService.findSession(firstSessionId)).toBeNull();
     const secondSessionId = setCookie.mock.calls[1][2] as string;
-    expect(sessionService.findSession(secondSessionId)).not.toBeNull();
+    expect(await sessionService.findSession(secondSessionId)).not.toBeNull();
   });
 
-  it("clears the session cookie on logout", () => {
+  it("clears the session cookie on logout", async () => {
     const response = {};
-    controller.login(
+    await controller.login(
       { login: DEMO_USER_LOGIN, password: DEMO_USER_PASSWORD },
       undefined,
       response,
     );
     const sessionId = setCookie.mock.calls[0][2] as string;
 
-    controller.logout(sessionId, response);
+    await controller.logout(sessionId, response);
 
-    expect(sessionService.findSession(sessionId)).toBeNull();
+    expect(await sessionService.findSession(sessionId)).toBeNull();
     expect(clearCookie).toHaveBeenCalledWith(response, SESSION_COOKIE_NAME, {
       path: "/",
     });

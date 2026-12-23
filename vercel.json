@@ -4,9 +4,10 @@
     "backend": {
       "root": "apps/backend",
       "framework": "nestjs",
-      "buildCommand": "npm run build",
+      "buildCommand": "npm run prisma:deploy && npm run build",
       "outputDirectory": "dist"
     },
+
     "frontend": {
       "root": "apps/frontend",
       "framework": "vite",

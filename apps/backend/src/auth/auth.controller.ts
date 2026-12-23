@@ -1,4 +1,18 @@
 import {
+  Body,
+  Controller,
+  Cookies,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
+import type { CookieSerializeOptions } from "@nestjs/common";
+import { HttpAdapterHost } from "@nestjs/core";
+
+import {
   SESSION_COOKIE_NAME,
   SESSION_COOKIE_PATH,
   SESSION_TTL_SECONDS,
@@ -10,19 +24,6 @@ import { LoginDto } from "./dto/login.dto.js";
 import { RegisterDto } from "./dto/register.dto.js";
 import { SessionAuthGuard } from "./guards/sessionAuth.guard.js";
 import { SessionService } from "./session.service.js";
-import {
-  Body,
-  Controller,
-  Cookies,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Post,
-  Res,
-  UseGuards,
-  type CookieSerializeOptions,
-} from "@nestjs/common";
-import { HttpAdapterHost } from "@nestjs/core";
 
 @Controller("auth")
 export class AuthController {
@@ -33,34 +34,36 @@ export class AuthController {
   ) {}
 
   @Post("register")
-  register(
+  async register(
     @Body() dto: RegisterDto,
     @Cookies(SESSION_COOKIE_NAME) previousSessionId: string | undefined,
     @Res({ passthrough: true }) response: unknown,
-  ): AuthResponse {
-    const user = this.authService.register(dto);
+  ): Promise<AuthResponse> {
+    const user = await this.authService.register(dto);
+
     return this.startSession(user, previousSessionId, response);
   }
 
   @Post("login")
   @HttpCode(HttpStatus.OK)
-  login(
+  async login(
     @Body() dto: LoginDto,
     @Cookies(SESSION_COOKIE_NAME) previousSessionId: string | undefined,
     @Res({ passthrough: true }) response: unknown,
-  ): AuthResponse {
-    const user = this.authService.login(dto);
+  ): Promise<AuthResponse> {
+    const user = await this.authService.login(dto);
+
     return this.startSession(user, previousSessionId, response);
   }
 
   @Post("logout")
   @HttpCode(HttpStatus.NO_CONTENT)
-  logout(
+  async logout(
     @Cookies(SESSION_COOKIE_NAME) sessionId: string | undefined,
     @Res({ passthrough: true }) response: unknown,
-  ): void {
+  ): Promise<void> {
     if (sessionId) {
-      this.sessionService.deleteSession(sessionId);
+      await this.sessionService.deleteSession(sessionId);
     }
 
     this.adapterHost.httpAdapter.clearCookie(response, SESSION_COOKIE_NAME, {
@@ -74,16 +77,16 @@ export class AuthController {
     return { user };
   }
 
-  private startSession(
+  private async startSession(
     user: AuthUser,
     previousSessionId: string | undefined,
     response: unknown,
-  ): AuthResponse {
+  ): Promise<AuthResponse> {
     if (previousSessionId) {
-      this.sessionService.deleteSession(previousSessionId);
+      await this.sessionService.deleteSession(previousSessionId);
     }
 
-    const sessionId = this.sessionService.createSession(user.id);
+    const sessionId = await this.sessionService.createSession(user.id);
     const cookieOptions: CookieSerializeOptions = {
       httpOnly: true,
       sameSite: "lax",

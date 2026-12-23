@@ -31,10 +31,6 @@ export type AuthErrorResponse = {
   errors?: string[];
 };
 
-export type StoredUser = AuthUser & {
-  passwordHash: string;
-};
-
 export type SessionRecord = {
   userId: string;
   expiresAt: Date;

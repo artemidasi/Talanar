@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: talanar-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: talanar
+      POSTGRES_PASSWORD: talanar
+      POSTGRES_DB: talanar
+    ports:
+    - "5432:5432"
+    volumes:
+    - talanar-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U talanar -d talanar" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  talanar-db-data:
