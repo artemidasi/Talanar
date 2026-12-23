@@ -1,3 +1,13 @@
+## [1.0.4](https://github.com/artemidasi/Talanar/compare/v1.0.3...v1.0.4) (2026-12-23)
+
+### Новые возможности
+
+* **backend:** перевести хранение пользователей и сессий на Prisma ([58f6f16](https://github.com/artemidasi/Talanar/commit/58f6f160c7346fb7b5f767c59841a22fd89804757c52725f1a82b8027f04bdf0))
+
+### Стиль
+
+* **frontend:** выровнять порядок импортов по правилам oxlint ([6eee254](https://github.com/artemidasi/Talanar/commit/6eee2544ec2de00216ed99134a8c506428a7aa54f8baf04e1933999e3046a8ef))
+
 ## [1.0.3](https://github.com/artemidasi/Talanar/compare/v1.0.2...v1.0.3) (2026-12-21)
 
 ### Исправления
