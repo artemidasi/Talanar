@@ -1,10 +1,12 @@
-import { observer } from "mobx-react-lite";
 import type { FC, MouseEvent, ReactElement } from "react";
 
-import { AUDIENCE_VALUES, isAudience, useAudience } from "@/entities/audience";
-import { useTranslation } from "@/shared/i18n";
-
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
+import { AUDIENCE_VALUES, isAudience, useAudience } from "@/entities/audience";
+
+import { useTranslation } from "@/shared/i18n";
 
 const AudienceSwitcherComponent: FC = (): ReactElement => {
   const { t } = useTranslation();

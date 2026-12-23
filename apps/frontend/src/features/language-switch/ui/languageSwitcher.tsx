@@ -1,13 +1,13 @@
 import type { FC, MouseEvent, ReactElement } from "react";
 
+import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+
 import {
   isSupportedLanguage,
   setLanguage,
   SUPPORTED_LANGUAGES,
   useTranslation,
 } from "@/shared/i18n";
-
-import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 
 import { LANGUAGE_LABELS } from "./languageSwitcher.constants";
 

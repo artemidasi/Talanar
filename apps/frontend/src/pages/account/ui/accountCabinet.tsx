@@ -1,18 +1,20 @@
 import type { FC, ReactElement } from "react";
 import { useLocation, useNavigate } from "react-router";
 
-import { hasAudienceFeature, useAudience } from "@/entities/audience";
-import { MasterSessionForm } from "@/features/master-session-form";
-import { PlayerCharacterForm } from "@/features/player-character-form";
-import { ROUTES } from "@/shared/config";
-import { useTranslation } from "@/shared/i18n";
-
 import {
   Box,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+
+import { MasterSessionForm } from "@/features/master-session-form";
+import { PlayerCharacterForm } from "@/features/player-character-form";
+
+import { hasAudienceFeature, useAudience } from "@/entities/audience";
+
+import { ROUTES } from "@/shared/config";
+import { useTranslation } from "@/shared/i18n";
 
 import { ACCOUNT_SECTION_IDS } from "../model/account.constants";
 import type { AccountRole } from "../model/account.types";

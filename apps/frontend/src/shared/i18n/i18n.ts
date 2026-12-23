@@ -1,5 +1,7 @@
 import { initReactI18next } from "react-i18next";
 
+import i18n, { changeLanguage, init, use } from "i18next";
+
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_STORAGE_KEY,
@@ -13,7 +15,6 @@ import {
 } from "./i18n.utils";
 import { en } from "./locales/en.constants";
 import { ru } from "./locales/ru.constants";
-import i18n, { changeLanguage, init, use } from "i18next";
 
 const initialLanguage = detectLanguage();
 

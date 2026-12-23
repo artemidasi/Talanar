@@ -1,11 +1,13 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 
+import { Box, Container, Divider, Typography } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
 import { hasAudienceFeature, useAudience } from "@/entities/audience";
+
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, SURFACE_COLORS } from "@/shared/theme";
-
-import { Box, Container, Divider, Typography } from "@mui/material";
 
 import { FOOTER_GROUPS } from "../model/footerLinks.constants";
 import { FooterColumn } from "./footerColumn";

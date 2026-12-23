@@ -1,19 +1,6 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-
-import {
-  CHARACTER_CLASSES,
-  CHARACTER_RACES,
-  isCharacterClass,
-  isCharacterRace,
-  useCharacterStore,
-  type PlayerCharacterDraft,
-  type PlayerCharacterFormValues,
-} from "@/entities/character";
-import { useTranslation } from "@/shared/i18n";
-import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import {
   Box,
@@ -24,9 +11,27 @@ import {
   Typography,
 } from "@mui/material";
 
+import { observer } from "mobx-react-lite";
+
+import { yupResolver } from "@hookform/resolvers/yup";
+
+import {
+  CHARACTER_CLASSES,
+  CHARACTER_RACES,
+  isCharacterClass,
+  isCharacterRace,
+  useCharacterStore,
+} from "@/entities/character";
+import type {
+  PlayerCharacterDraft,
+  PlayerCharacterFormValues,
+} from "@/entities/character";
+
+import { useTranslation } from "@/shared/i18n";
+import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
+
 import { INITIAL_PLAYER_CHARACTER_FORM_VALUES } from "./playerCharacterForm.constants";
 import { playerCharacterSchema } from "./playerCharacterForm.utils";
-import { yupResolver } from "@hookform/resolvers/yup";
 
 const PlayerCharacterFormComponent: FC = (): ReactElement => {
   const { t } = useTranslation();

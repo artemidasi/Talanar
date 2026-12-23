@@ -1,11 +1,11 @@
 import type { FC, ReactElement } from "react";
 import { Link } from "react-router";
 
+import { Box, Button, Card, CardContent, Typography } from "@mui/material";
+
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
-
-import { Box, Button, Card, CardContent, Typography } from "@mui/material";
 
 export const SessionStartSection: FC = (): ReactElement => {
   const { t } = useTranslation();

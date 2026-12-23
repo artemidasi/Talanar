@@ -1,12 +1,5 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 import { Link } from "react-router";
-
-import { hasAudienceFeature, useAudience } from "@/entities/audience";
-import { useAuthStore } from "@/entities/auth";
-import { ROUTES } from "@/shared/config";
-import { useTranslation } from "@/shared/i18n";
-import { BORDER_COLORS, RADII, TRANSITIONS } from "@/shared/theme";
 
 import {
   Box,
@@ -18,6 +11,15 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
+import { hasAudienceFeature, useAudience } from "@/entities/audience";
+import { useAuthStore } from "@/entities/auth";
+
+import { ROUTES } from "@/shared/config";
+import { useTranslation } from "@/shared/i18n";
+import { BORDER_COLORS, RADII, TRANSITIONS } from "@/shared/theme";
 
 import { MAIN_LINKS, NEWS_TOPICS } from "./mainPage.constants";
 

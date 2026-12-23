@@ -1,11 +1,13 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 import { Link } from "react-router";
 
-import { useAuthStore } from "@/entities/auth";
-import { useTranslation } from "@/shared/i18n";
-
 import { Box, Link as MuiLink, Stack, Typography } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
+import { useAuthStore } from "@/entities/auth";
+
+import { useTranslation } from "@/shared/i18n";
 
 import type { FooterColumnProps } from "./footerColumn.types";
 

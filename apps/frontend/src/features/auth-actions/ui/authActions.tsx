@@ -1,12 +1,14 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 import { Link } from "react-router";
 
+import { Button, Stack, Typography } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
 import { useAuthStore } from "@/entities/auth";
+
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-
-import { Button, Stack, Typography } from "@mui/material";
 
 const AuthActionsComponent: FC = (): ReactElement | null => {
   const { t } = useTranslation();

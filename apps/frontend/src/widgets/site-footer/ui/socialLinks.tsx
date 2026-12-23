@@ -1,9 +1,9 @@
 import type { FC, ReactElement } from "react";
 
+import { Box, SvgIcon, Typography } from "@mui/material";
+
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, RADII } from "@/shared/theme";
-
-import { Box, SvgIcon, Typography } from "@mui/material";
 
 import { SOCIAL_LINKS } from "../model/socialLinks.constants";
 

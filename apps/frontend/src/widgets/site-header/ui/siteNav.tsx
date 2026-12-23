@@ -1,12 +1,14 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 import { Link, useLocation } from "react-router";
 
+import { Button, Stack } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
 import { hasAudienceFeature, useAudience } from "@/entities/audience";
 import { useAuthStore } from "@/entities/auth";
-import { useTranslation } from "@/shared/i18n";
 
-import { Button, Stack } from "@mui/material";
+import { useTranslation } from "@/shared/i18n";
 
 import { MAIN_NAV } from "../model/nav.constants";
 

@@ -1,9 +1,10 @@
 import type { FC, ReactElement } from "react";
 
-import { audienceStore } from "@/entities/audience";
-import { useTranslation } from "@/shared/i18n";
-
 import { Box, Button, Typography } from "@mui/material";
+
+import { audienceStore } from "@/entities/audience";
+
+import { useTranslation } from "@/shared/i18n";
 
 export const LegalAudienceSection: FC = (): ReactElement => {
   const { t } = useTranslation();

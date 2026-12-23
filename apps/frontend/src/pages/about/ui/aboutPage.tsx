@@ -1,10 +1,11 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
+
+import { Box, Container } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
 
 import { hasAudienceFeature, useAudience } from "@/entities/audience";
 import { useAuthStore } from "@/entities/auth";
-
-import { Box, Container } from "@mui/material";
 
 import { AboutMasterSection } from "./sections/aboutMasterSection";
 import { AboutProjectSection } from "./sections/aboutProjectSection";

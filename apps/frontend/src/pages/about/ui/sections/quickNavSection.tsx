@@ -1,11 +1,13 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 
+import { Box, Button } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
 import { useAuthStore } from "@/entities/auth";
+
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
-
-import { Box, Button } from "@mui/material";
 
 import { QUICK_LINKS } from "./quickNavSection.constants";
 

@@ -1,16 +1,17 @@
 import type { FC, ReactElement } from "react";
 import { useSearchParams } from "react-router";
 
-import { LoginForm } from "@/features/auth-login";
-import { RegisterForm } from "@/features/auth-register";
-import { useTranslation } from "@/shared/i18n";
-
 import {
   Box,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+
+import { LoginForm } from "@/features/auth-login";
+import { RegisterForm } from "@/features/auth-register";
+
+import { useTranslation } from "@/shared/i18n";
 
 import type { AccountAuthMode } from "../model/account.types";
 

@@ -1,3 +1,4 @@
-import { sessionStore, type SessionStore } from "./sessionStore";
+import { sessionStore } from "./sessionStore";
+import type { SessionStore } from "./sessionStore";
 
 export const useSessionStore = (): SessionStore => sessionStore;

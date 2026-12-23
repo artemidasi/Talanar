@@ -1,3 +1,5 @@
+import * as yup from "yup";
+
 import {
   AUTH_LOGIN_MAX_LENGTH,
   AUTH_LOGIN_MIN_LENGTH,
@@ -5,8 +7,6 @@ import {
   AUTH_PASSWORD_MAX_LENGTH,
   AUTH_PASSWORD_MIN_LENGTH,
 } from "@/entities/auth";
-
-import * as yup from "yup";
 
 export const loginSchema = yup.object({
   login: yup

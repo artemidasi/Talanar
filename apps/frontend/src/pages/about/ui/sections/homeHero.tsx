@@ -1,13 +1,15 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 import { Link } from "react-router";
 
+import { Box, Button, Chip, Stack, Typography } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
 import { useAuthStore } from "@/entities/auth";
+
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { BACKGROUNDS, BORDER_COLORS, RADII } from "@/shared/theme";
-
-import { Box, Button, Chip, Stack, Typography } from "@mui/material";
 
 const HomeHeroComponent: FC = (): ReactElement => {
   const { t } = useTranslation();

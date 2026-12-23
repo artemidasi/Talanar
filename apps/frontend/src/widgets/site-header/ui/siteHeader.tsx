@@ -1,14 +1,15 @@
 import type { FC, ReactElement } from "react";
 import { Link } from "react-router";
 
+import { AppBar, Box, Container, Stack, Toolbar } from "@mui/material";
+
 import { AudienceSwitcher } from "@/features/audience-switch";
 import { AuthActions } from "@/features/auth-actions";
 import { LanguageSwitcher } from "@/features/language-switch";
+
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { LAYOUT, TRANSITIONS } from "@/shared/theme";
-
-import { AppBar, Box, Container, Stack, Toolbar } from "@mui/material";
 
 import { SiteNav } from "./siteNav";
 

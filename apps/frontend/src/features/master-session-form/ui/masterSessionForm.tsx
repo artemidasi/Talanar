@@ -1,19 +1,6 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-
-import {
-  MAX_PLAYERS_OPTIONS,
-  PLANNED_SESSIONS_OPTIONS,
-  SESSION_FORMATS,
-  isSessionFormat,
-  useSessionStore,
-  type MasterSessionDraft,
-  type MasterSessionFormValues,
-} from "@/entities/session";
-import { useTranslation } from "@/shared/i18n";
-import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import {
   Box,
@@ -27,9 +14,27 @@ import {
   Typography,
 } from "@mui/material";
 
+import { observer } from "mobx-react-lite";
+
+import { yupResolver } from "@hookform/resolvers/yup";
+
+import {
+  MAX_PLAYERS_OPTIONS,
+  PLANNED_SESSIONS_OPTIONS,
+  SESSION_FORMATS,
+  isSessionFormat,
+  useSessionStore,
+} from "@/entities/session";
+import type {
+  MasterSessionDraft,
+  MasterSessionFormValues,
+} from "@/entities/session";
+
+import { useTranslation } from "@/shared/i18n";
+import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
+
 import { INITIAL_MASTER_SESSION_FORM_VALUES } from "./masterSessionForm.constants";
 import { masterSessionSchema } from "./masterSessionForm.utils";
-import { yupResolver } from "@hookform/resolvers/yup";
 
 const MasterSessionFormComponent: FC = (): ReactElement => {
   const { t } = useTranslation();

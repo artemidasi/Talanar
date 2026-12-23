@@ -1,11 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+
+import { afterEach, describe, expect, it } from "@jest/globals";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { audienceStore } from "@/entities/audience";
 import { authStore } from "@/entities/auth";
 
 import { AboutPage } from "./aboutPage";
-import { afterEach, describe, expect, it } from "@jest/globals";
 
 afterEach(() => {
   audienceStore.setAudience("individual");

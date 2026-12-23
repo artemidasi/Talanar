@@ -1,13 +1,12 @@
+import * as yup from "yup";
+
 import {
   CHARACTER_BACKSTORY_MAX_LENGTH,
   CHARACTER_CLASSES,
   CHARACTER_NAME_MAX_LENGTH,
   CHARACTER_RACES,
-  type CharacterClass,
-  type CharacterRace,
 } from "@/entities/character";
-
-import * as yup from "yup";
+import type { CharacterClass, CharacterRace } from "@/entities/character";
 
 export const playerCharacterSchema = yup.object({
   name: yup

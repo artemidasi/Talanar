@@ -1,12 +1,6 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link } from "react-router";
-
-import { AUTH_ERROR_MESSAGES, useAuthStore } from "@/entities/auth";
-import { ROUTES } from "@/shared/config";
-import { useTranslation } from "@/shared/i18n";
-import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import {
   Alert,
@@ -17,10 +11,19 @@ import {
   Typography,
 } from "@mui/material";
 
+import { observer } from "mobx-react-lite";
+
+import { yupResolver } from "@hookform/resolvers/yup";
+
+import { AUTH_ERROR_MESSAGES, useAuthStore } from "@/entities/auth";
+
+import { ROUTES } from "@/shared/config";
+import { useTranslation } from "@/shared/i18n";
+import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
+
 import { INITIAL_LOGIN_FORM_VALUES } from "./loginForm.constants";
 import type { LoginFormValues } from "./loginForm.types";
 import { loginSchema } from "./loginForm.utils";
-import { yupResolver } from "@hookform/resolvers/yup";
 
 const LoginFormComponent: FC = (): ReactElement => {
   const { t } = useTranslation();

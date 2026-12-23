@@ -1,10 +1,12 @@
-import { observer } from "mobx-react-lite";
 import type { FC, ReactElement } from "react";
 
-import { useAuthStore } from "@/entities/auth";
-import { useTranslation } from "@/shared/i18n";
-
 import { Box, CircularProgress, Container, Typography } from "@mui/material";
+
+import { observer } from "mobx-react-lite";
+
+import { useAuthStore } from "@/entities/auth";
+
+import { useTranslation } from "@/shared/i18n";
 
 import { AccountAuth } from "./accountAuth";
 import { AccountCabinet } from "./accountCabinet";

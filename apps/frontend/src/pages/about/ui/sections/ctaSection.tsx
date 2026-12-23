@@ -1,11 +1,11 @@
 import type { FC, ReactElement } from "react";
 import { Link } from "react-router";
 
+import { Box, Button, Stack, Typography } from "@mui/material";
+
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { BACKGROUNDS, BORDER_COLORS, RADII } from "@/shared/theme";
-
-import { Box, Button, Stack, Typography } from "@mui/material";
 
 export const CtaSection: FC = (): ReactElement => {
   const { t } = useTranslation();

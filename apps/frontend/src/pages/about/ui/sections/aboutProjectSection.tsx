@@ -1,8 +1,8 @@
 import type { FC, ReactElement } from "react";
 
-import { useTranslation } from "@/shared/i18n";
-
 import { Box, Card, CardContent, Typography } from "@mui/material";
+
+import { useTranslation } from "@/shared/i18n";
 
 import { PROJECT_FEATURES } from "../../model/about.constants";
 

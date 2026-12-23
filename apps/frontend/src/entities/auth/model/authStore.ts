@@ -1,6 +1,6 @@
-import { ApiError } from "@/shared/api";
-
 import { makeAutoObservable, runInAction } from "mobx";
+
+import { ApiError } from "@/shared/api";
 
 import { authApi } from "../api/auth.api";
 import type {

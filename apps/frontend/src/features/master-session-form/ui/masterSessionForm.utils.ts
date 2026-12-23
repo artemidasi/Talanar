@@ -1,13 +1,13 @@
+import * as yup from "yup";
+
 import {
   MAX_PLAYERS_OPTIONS,
   PLANNED_SESSIONS_OPTIONS,
   SESSION_DESCRIPTION_MAX_LENGTH,
   SESSION_TITLE_MAX_LENGTH,
   isSessionFormat,
-  type SessionFormat,
 } from "@/entities/session";
-
-import * as yup from "yup";
+import type { SessionFormat } from "@/entities/session";
 
 export const masterSessionSchema = yup.object({
   format: yup
