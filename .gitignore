@@ -12,6 +12,8 @@ storybook-static/
 .eslintcache
 .stylelintcache
 *.tsbuildinfo
+apps/backend/src/generated/
+apps/backend/skills-lock.json
 
 # Logs
 *.log
