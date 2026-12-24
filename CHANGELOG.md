@@ -1,3 +1,9 @@
+## [1.0.5](https://github.com/artemidasi/Talanar/compare/v1.0.4...v1.0.5) (2026-12-24)
+
+### Документация
+
+* добавить руководства по базе данных и почте ([48a5e26](https://github.com/artemidasi/Talanar/commit/48a5e268a450570091b6678856adbec0513db464b398a1103fd87adbe2823206))
+
 ## [1.0.4](https://github.com/artemidasi/Talanar/compare/v1.0.3...v1.0.4) (2026-12-23)
 
 ### Новые возможности
