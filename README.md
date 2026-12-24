@@ -17,6 +17,14 @@ apps/
     .storybook/        конфигурация Storybook
   backend/             NestJS (ESM)
     src/               app.module, контроллер и сервис
+    prisma/            схема Prisma и миграции
+    src/auth/          вход, регистрация, сессии в базе
+    src/prisma/        PrismaService и PrismaModule
+  docs/
+    database.md        курс «Подключение базы данных»
+    email.md           курс «Почта пользователя»
+    prisma-schema.md   справочник по schema.prisma и запросам
+    talanar-database-course.pdf  курс в PDF
 ```
 
 Слои `widgets` и `features` пока пустые — они появляются по мере роста приложения.
@@ -104,6 +112,26 @@ BREAKING CHANGE: старые сессии больше не поддержив�
 ```
 
 Такие изменения попадают в раздел `BREAKING CHANGES` в `CHANGELOG.md`. Формат проверяется через commitlint и Husky при каждом коммите: `npx --no -- commitlint --edit` читает сообщение из файла хука `.husky/commit-msg`. Сообщение вне формата не даст сделать коммит.
+
+## База данных
+
+Пользователи и сессии хранятся в PostgreSQL. Локально база работает в Docker, на проде — Neon (Vercel Marketplace). Подробный курс со всеми шагами, примерами и проверками лежит в [docs/database.md](docs/database.md), а также в PDF: [docs/talanar-database-course.pdf](docs/talanar-database-course.pdf). Справочник по схемам и запросам Prisma — [docs/prisma-schema.md](docs/prisma-schema.md). Как добавить почту пользователю (миграции expand/contract, backend, frontend, тесты) — [docs/email.md](docs/email.md).
+
+Коротко:
+
+```bash
+docker compose up -d                                    # запустить локальную базу
+cp apps/backend/.env.example apps/backend/.env          # переменные окружения
+npm run prisma:migrate -w @talanar/backend              # применить миграции
+npm run dev                                             # backend (3000) и frontend (5173)
+```
+
+- В Docker база доступна как `localhost:5432`, база `talanar`, пользователь `talanar`; данные лежат в volume `talanar-db-data`. `docker compose down -v` удаляет все данные.
+- Строка подключения задаётся в `apps/backend/.env` (`DATABASE_URL`), на Vercel — переменные интеграции Neon: `DATABASE_URL` (pooled) для приложения и `DATABASE_URL_UNPOOLED` (direct) для `prisma migrate deploy`.
+- Схема — `apps/backend/prisma/schema.prisma`, миграции — `apps/backend/prisma/migrations/`. Генератор клиента записан в `apps/backend/src/generated/` и в git не попадает.
+- Сгенерированный клиент создаётся командой `npm run prisma:generate -w @talanar/backend` (входит в `build`).
+- При сборке на Vercel backend сначала запускает `prisma:deploy`, затем `build`.
+- Изменить схему: поправить `schema.prisma`, затем `npm run prisma:migrate -w @talanar/backend -- --name <имя>` и закоммитить схему вместе с новой папкой миграции.
 
 ## Закрытые разделы
 
