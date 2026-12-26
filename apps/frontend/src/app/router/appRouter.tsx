@@ -5,6 +5,7 @@ import { AppLayout } from "@/app/layouts/appLayout";
 
 import { AboutPage } from "@/pages/about";
 import { AccountPage } from "@/pages/account";
+import { AdventuresPage } from "@/pages/adventures";
 import { MainPage } from "@/pages/main";
 
 import { ROUTES } from "@/shared/config";
@@ -16,6 +17,7 @@ export const AppRouter: FC = (): ReactElement => {
         <Route element={<AppLayout />}>
           <Route path={ROUTES.main} element={<MainPage />} />
           <Route path={ROUTES.about} element={<AboutPage />} />
+          <Route path={ROUTES.adventures} element={<AdventuresPage />} />
           <Route path={ROUTES.account} element={<AccountPage />} />
         </Route>
         <Route path="*" element={<Navigate to={ROUTES.main} replace />} />

@@ -7,6 +7,7 @@ export const en = {
   nav: {
     label: "Main navigation",
     about: "About the project",
+    adventures: "Adventures",
     account: "Personal account",
     home: "About the project",
     masterSession: "For masters",
@@ -209,7 +210,6 @@ export const en = {
     },
   },
   account: {
-    eyebrow: "Personal account",
     title: "Personal account",
     leadAuth: "Hello, {{login}}. Here you can create a session or a character.",
     leadGuest: "Sign in or register to create sessions and characters.",
@@ -218,17 +218,66 @@ export const en = {
       loginTab: "Sign in",
       registerTab: "Register",
     },
-    roles: {
-      label: "Choose your role",
-      master: "Master",
-      player: "Player",
+    header: {
+      label: "Personal account: {{login}}",
+    },
+    nav: {
+      label: "Personal account sections",
     },
     sections: {
-      master: "For masters",
-      player: "For players",
+      settings: "Account settings",
+      adventures: "My adventures",
+      games: "My games",
+    },
+    settings: {
+      title: "Account settings",
+      lead: "Account details and sign-in control.",
+      login: "Login",
+      email: "Email",
+      registeredAt: "Registration date",
+      logout: "Sign out",
+    },
+    myAdventures: {
+      title: "My adventures",
+      lead: "Create a new adventure or campaign and return to the games you have already created.",
+      formTitle: "New adventure",
+      createdTitle: "Created games",
+      empty:
+        "You have not created any games yet. Fill in the form above to create the first one.",
+      format: "Format",
+      players: "Players",
+      plannedSessions: "Sessions",
+      createdAt: "Created",
+    },
+    myGames: {
+      title: "My games",
+      lead: "Games you take part in and ways to join new adventures.",
+      currentTitle: "Current adventures",
+      currentEmpty: "Active games will appear here when you start playing.",
+      joinTitle: "Join a game",
+      joinText:
+        "Open the list of public adventures to see which games are ongoing and which are still recruiting.",
+      allAdventures: "All adventures",
     },
     legalNotice:
       "Sections for masters and players are available in the individual version.",
+  },
+  adventures: {
+    eyebrow: "Public adventures",
+    title: "Adventures",
+    lead: "Public games of the world of Talanar: see which are ongoing and which are still recruiting.",
+    filters: {
+      label: "Adventure status",
+      all: "All",
+      recruiting: "Recruiting",
+      ongoing: "Ongoing",
+    },
+    statuses: {
+      recruiting: "Recruiting",
+      ongoing: "Ongoing",
+    },
+    empty: "No adventures with this status yet.",
+    note: "Detailed adventure cards and sign-up will be available later.",
   },
   legal: {
     eyebrow: "Legal entities",

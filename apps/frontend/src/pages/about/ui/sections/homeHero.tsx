@@ -23,7 +23,7 @@ const HomeHeroComponent: FC = (): ReactElement => {
         display: "grid",
         gridTemplateColumns: {
           xs: "1fr",
-          md: "minmax(0, 1.2fr) minmax(280px, 0.8fr)",
+          md: "minmax(0, 3fr) minmax(280px, 2fr)",
         },
         gap: 4,
         alignItems: "center",
@@ -40,20 +40,20 @@ const HomeHeroComponent: FC = (): ReactElement => {
         <Typography
           variant="body1"
           color="text.secondary"
-          sx={{ maxWidth: 640, fontSize: { xs: "1rem", md: "1.125rem" } }}
+          sx={{ maxWidth: 640 }}
         >
           {t("home.hero.lead")}
         </Typography>
         {authStore.user && (
           <Stack
             direction="row"
-            spacing={1.5}
+            spacing={2}
             useFlexGap
             sx={{ mt: 3, flexWrap: "wrap" }}
           >
             <Button
               component={Link}
-              to={`${ROUTES.account}#master-session`}
+              to={`${ROUTES.account}#my-adventures`}
               variant="contained"
               size="large"
             >
@@ -61,7 +61,7 @@ const HomeHeroComponent: FC = (): ReactElement => {
             </Button>
             <Button
               component={Link}
-              to={`${ROUTES.account}#player-character`}
+              to={`${ROUTES.account}#my-games`}
               variant="outlined"
               size="large"
             >
@@ -77,7 +77,7 @@ const HomeHeroComponent: FC = (): ReactElement => {
         sx={{
           position: "relative",
           overflow: "hidden",
-          p: { xs: 3, md: 3.5 },
+          p: { xs: 3, md: 4 },
           border: `1px solid ${BORDER_COLORS.subtle}`,
           borderRadius: `${RADII.lg}px`,
           background: BACKGROUNDS.card,
@@ -91,15 +91,7 @@ const HomeHeroComponent: FC = (): ReactElement => {
         >
           {t("home.hero.panelMark")}
         </Typography>
-        <Typography
-          variant="h2"
-          sx={{
-            position: "relative",
-            mt: 1,
-            mb: 1.5,
-            fontSize: { xs: "1.75rem", md: "2rem" },
-          }}
-        >
+        <Typography variant="h2" sx={{ position: "relative", mt: 1, mb: 2 }}>
           {t("home.hero.panelTitle")}
         </Typography>
         <Typography
@@ -113,7 +105,7 @@ const HomeHeroComponent: FC = (): ReactElement => {
           direction="row"
           spacing={1}
           useFlexGap
-          sx={{ position: "relative", mt: 2.5, flexWrap: "wrap" }}
+          sx={{ position: "relative", mt: 3, flexWrap: "wrap" }}
         >
           <Chip label={t("home.hero.panelTagAdventures")} size="small" />
           <Chip label={t("home.hero.panelTagCampaigns")} size="small" />

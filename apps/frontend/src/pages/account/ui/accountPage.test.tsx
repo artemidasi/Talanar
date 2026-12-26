@@ -40,7 +40,7 @@ describe("AccountPage", () => {
     );
   });
 
-  it("switches between session and character forms for an authorized user", () => {
+  it("opens account settings by default for an authorized user", () => {
     authStore.isInitialized = true;
     authStore.user = {
       id: "user-1",
@@ -56,19 +56,72 @@ describe("AccountPage", () => {
     );
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Создание сессии" }),
+      screen.getByRole("heading", { level: 2, name: "Настройки аккаунта" }),
+    ).toBeTruthy();
+    expect(screen.getByText("master@example.com")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Выйти" })).toBeTruthy();
+  });
+
+  it("switches between my adventures and my games sections", () => {
+    authStore.isInitialized = true;
+    authStore.user = {
+      id: "user-1",
+      login: "master",
+      email: "master@example.com",
+      createdAt: new Date().toISOString(),
+    };
+
+    render(
+      <MemoryRouter initialEntries={["/account"]}>
+        <AccountPage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("link", { name: "Мои приключения" }));
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Мои приключения" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Создать сессию" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Созданные игры" }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("link", { name: "Мои игры" }));
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Мои игры" }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("heading", { level: 2, name: "Создание персонажа" }),
-    ).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Игрок" }));
-
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Создание персонажа" }),
+      screen.getByRole("heading", { level: 3, name: "Текущие приключения" }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("heading", { level: 2, name: "Создание сессии" }),
-    ).toBeNull();
+      screen.getByRole("heading", { level: 3, name: "Присоединиться к игре" }),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: "Все приключения" })
+        .getAttribute("href"),
+    ).toBe("/adventures");
+  });
+
+  it("opens my adventures from a hash link for an authorized user", () => {
+    authStore.isInitialized = true;
+    authStore.user = {
+      id: "user-1",
+      login: "master",
+      email: "master@example.com",
+      createdAt: new Date().toISOString(),
+    };
+
+    render(
+      <MemoryRouter initialEntries={["/account#my-adventures"]}>
+        <AccountPage />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Мои приключения" }),
+    ).toBeTruthy();
   });
 });

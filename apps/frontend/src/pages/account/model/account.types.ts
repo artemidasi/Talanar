@@ -1,3 +1,3 @@
 export type AccountAuthMode = "login" | "register";
 
-export type AccountRole = "master" | "player";
+export type AccountSectionId = "settings" | "my-adventures" | "my-games";

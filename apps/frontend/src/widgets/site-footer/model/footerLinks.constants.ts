@@ -10,12 +10,12 @@ export const FOOTER_GROUPS: FooterGroup[] = [
       { labelKey: "footer.links.home", to: ROUTES.about },
       {
         labelKey: "footer.links.masterSession",
-        to: `${ROUTES.account}#master-session`,
+        to: `${ROUTES.account}#my-adventures`,
         requiresAuth: true,
       },
       {
         labelKey: "footer.links.playerCharacter",
-        to: `${ROUTES.account}#player-character`,
+        to: `${ROUTES.account}#my-games`,
         requiresAuth: true,
       },
     ],

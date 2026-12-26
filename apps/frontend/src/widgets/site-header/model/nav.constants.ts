@@ -10,9 +10,8 @@ export const MAIN_NAV: NavItem[] = [
     feature: "individualContent",
   },
   {
-    to: ROUTES.account,
-    labelKey: "nav.account",
+    to: ROUTES.adventures,
+    labelKey: "nav.adventures",
     feature: "individualContent",
-    requiresAuth: true,
   },
 ];

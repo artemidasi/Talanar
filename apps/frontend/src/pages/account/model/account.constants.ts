@@ -1,4 +1,7 @@
+import type { AccountSectionId } from "./account.types";
+
 export const ACCOUNT_SECTION_IDS = {
-  master: "master-session",
-  player: "player-character",
-} as const;
+  settings: "settings",
+  adventures: "my-adventures",
+  games: "my-games",
+} as const satisfies Record<string, AccountSectionId>;

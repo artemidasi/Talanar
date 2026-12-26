@@ -29,7 +29,7 @@ export const AccountAuth: FC = (): ReactElement => {
     <Box
       component="section"
       aria-labelledby="account-auth-title"
-      sx={{ display: "grid", gap: 2.5, maxWidth: 520 }}
+      sx={{ display: "grid", gap: 2, maxWidth: 520 }}
     >
       <ToggleButtonGroup
         exclusive

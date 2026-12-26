@@ -42,8 +42,8 @@ export const SessionStartSection: FC = (): ReactElement => {
             sx={{
               display: "flex",
               flexDirection: "column",
-              gap: 1.5,
-              p: { xs: 2.5, md: 3.5 },
+              gap: 2,
+              p: { xs: 2, md: 4 },
             }}
           >
             <Typography variant="h3">{t("home.start.master.title")}</Typography>
@@ -53,7 +53,7 @@ export const SessionStartSection: FC = (): ReactElement => {
             <Box>
               <Button
                 component={Link}
-                to={`${ROUTES.account}#master-session`}
+                to={`${ROUTES.account}#my-adventures`}
                 variant="contained"
               >
                 {t("home.start.master.cta")}
@@ -73,8 +73,8 @@ export const SessionStartSection: FC = (): ReactElement => {
             sx={{
               display: "flex",
               flexDirection: "column",
-              gap: 1.5,
-              p: { xs: 2.5, md: 3.5 },
+              gap: 2,
+              p: { xs: 2, md: 4 },
             }}
           >
             <Typography variant="h3">{t("home.start.player.title")}</Typography>
@@ -84,7 +84,7 @@ export const SessionStartSection: FC = (): ReactElement => {
             <Box>
               <Button
                 component={Link}
-                to={`${ROUTES.account}#player-character`}
+                to={`${ROUTES.account}#my-games`}
                 variant="outlined"
               >
                 {t("home.start.player.cta")}

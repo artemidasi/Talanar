@@ -1,7 +1,7 @@
 import type { FC, ReactElement } from "react";
 import { Link } from "react-router";
 
-import { Button, Stack, Typography } from "@mui/material";
+import { Avatar, Box, Button, Stack } from "@mui/material";
 
 import { observer } from "mobx-react-lite";
 
@@ -19,28 +19,47 @@ const AuthActionsComponent: FC = (): ReactElement | null => {
   }
 
   if (store.user) {
+    const { login } = store.user;
+
     return (
-      <Stack
-        direction="row"
-        spacing={1}
-        useFlexGap
-        sx={{ alignItems: "center", flexWrap: "wrap" }}
+      <Button
+        component={Link}
+        to={ROUTES.account}
+        size="small"
+        color="primary"
+        aria-label={t("account.header.label", { login })}
+        sx={{
+          minWidth: 0,
+          px: 1,
+          gap: 1,
+          color: "text.primary",
+          fontWeight: 600,
+        }}
       >
-        <Typography variant="body2" color="text.secondary">
-          {store.user.login}
-        </Typography>
-        <Button
-          size="small"
-          variant="outlined"
-          color="secondary"
-          disabled={store.isLoading}
-          onClick={() => {
-            void store.logout();
+        <Avatar
+          sx={{
+            width: 28,
+            height: 28,
+            fontSize: 14,
+            fontWeight: 700,
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
           }}
         >
-          {t("auth.actions.logout")}
-        </Button>
-      </Stack>
+          {login.trim().charAt(0).toUpperCase()}
+        </Avatar>
+        <Box
+          component="span"
+          sx={{
+            maxWidth: 160,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {login}
+        </Box>
+      </Button>
     );
   }
 

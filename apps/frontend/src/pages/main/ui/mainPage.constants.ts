@@ -10,14 +10,14 @@ export const MAIN_LINKS = [
     feature: "individualContent",
   },
   {
-    to: `${ROUTES.account}#master-session`,
+    to: `${ROUTES.account}#my-adventures`,
     labelKey: "main.links.master",
     textKey: "main.links.masterText",
     feature: "masterSession",
     requiresAuth: true,
   },
   {
-    to: `${ROUTES.account}#player-character`,
+    to: `${ROUTES.account}#my-games`,
     labelKey: "main.links.player",
     textKey: "main.links.playerText",
     feature: "playerCharacter",

@@ -20,7 +20,7 @@ export const CtaSection: FC = (): ReactElement => {
         borderRadius: `${RADII.xl}px`,
         background: BACKGROUNDS.cta,
         display: "grid",
-        gap: 1.5,
+        gap: 2,
       }}
     >
       <Typography id="home-cta-title" variant="h2">
@@ -31,20 +31,20 @@ export const CtaSection: FC = (): ReactElement => {
       </Typography>
       <Stack
         direction="row"
-        spacing={1.5}
+        spacing={2}
         useFlexGap
-        sx={{ mt: 1.5, flexWrap: "wrap" }}
+        sx={{ mt: 2, flexWrap: "wrap" }}
       >
         <Button
           component={Link}
-          to={`${ROUTES.account}#master-session`}
+          to={`${ROUTES.account}#my-adventures`}
           variant="contained"
         >
           {t("home.cta.master")}
         </Button>
         <Button
           component={Link}
-          to={`${ROUTES.account}#player-character`}
+          to={`${ROUTES.account}#my-games`}
           variant="outlined"
         >
           {t("home.cta.player")}
