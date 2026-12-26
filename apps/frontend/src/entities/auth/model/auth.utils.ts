@@ -1,6 +1,10 @@
 import { ApiError } from "@/shared/api";
 
-import { AUTH_ERROR_MESSAGES } from "./auth.constants";
+import {
+  AUTH_ERROR_MESSAGES,
+  AUTH_VALIDATION_MESSAGE_KEYS,
+} from "./auth.constants";
+import type { AuthFormValidationError } from "./auth.constants";
 import type { AuthClientErrorCode } from "./auth.types";
 
 export function getAuthErrorCode(error: unknown): AuthClientErrorCode {
@@ -12,4 +16,10 @@ export function getAuthErrorCode(error: unknown): AuthClientErrorCode {
   }
 
   return "UNKNOWN_ERROR";
+}
+
+export function getAuthValidationMessageKey(code: string): string {
+  return Object.hasOwn(AUTH_VALIDATION_MESSAGE_KEYS, code)
+    ? AUTH_VALIDATION_MESSAGE_KEYS[code as AuthFormValidationError]
+    : AUTH_ERROR_MESSAGES.VALIDATION_ERROR;
 }

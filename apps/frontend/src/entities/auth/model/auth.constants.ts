@@ -1,13 +1,6 @@
+import type { AuthValidationError } from "@talanar/contracts/auth";
+
 import type { AuthClientErrorCode } from "./auth.types";
-
-export const AUTH_LOGIN_MIN_LENGTH = 3;
-export const AUTH_LOGIN_MAX_LENGTH = 32;
-export const AUTH_LOGIN_PATTERN = /^[a-zA-Z0-9_]+$/;
-
-export const AUTH_EMAIL_MAX_LENGTH = 254;
-
-export const AUTH_PASSWORD_MIN_LENGTH = 6;
-export const AUTH_PASSWORD_MAX_LENGTH = 64;
 
 export const AUTH_ERROR_MESSAGES: Record<AuthClientErrorCode, string> = {
   INVALID_CREDENTIALS: "auth.errors.invalidCredentials",
@@ -17,4 +10,23 @@ export const AUTH_ERROR_MESSAGES: Record<AuthClientErrorCode, string> = {
   VALIDATION_ERROR: "auth.errors.validationError",
   NETWORK_ERROR: "auth.errors.networkError",
   UNKNOWN_ERROR: "auth.errors.unknownError",
+};
+
+export type AuthFormValidationError =
+  AuthValidationError | "confirmRequired" | "confirmMismatch";
+
+export const AUTH_VALIDATION_MESSAGE_KEYS: Record<
+  AuthFormValidationError,
+  string
+> = {
+  emailInvalid: "auth.errors.emailInvalid",
+  emailLength: "auth.errors.emailLength",
+  emailRequired: "auth.errors.emailRequired",
+  loginFormat: "auth.errors.loginFormat",
+  loginLength: "auth.errors.loginLength",
+  loginRequired: "auth.errors.loginRequired",
+  passwordLength: "auth.errors.passwordLength",
+  passwordRequired: "auth.errors.passwordRequired",
+  confirmRequired: "auth.errors.confirmRequired",
+  confirmMismatch: "auth.errors.confirmMismatch",
 };

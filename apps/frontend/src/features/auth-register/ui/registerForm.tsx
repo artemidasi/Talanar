@@ -13,9 +13,13 @@ import {
 
 import { observer } from "mobx-react-lite";
 
-import { yupResolver } from "@hookform/resolvers/yup";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-import { AUTH_ERROR_MESSAGES, useAuthStore } from "@/entities/auth";
+import {
+  AUTH_ERROR_MESSAGES,
+  getAuthValidationMessageKey,
+  useAuthStore,
+} from "@/entities/auth";
 
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
@@ -23,7 +27,7 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import { INITIAL_REGISTER_FORM_VALUES } from "./registerForm.constants";
 import type { RegisterFormValues } from "./registerForm.types";
-import { registerSchema } from "./registerForm.utils";
+import { registerFormSchema } from "./registerForm.utils";
 
 const RegisterFormComponent: FC = (): ReactElement => {
   const { t } = useTranslation();
@@ -34,7 +38,7 @@ const RegisterFormComponent: FC = (): ReactElement => {
     formState: { errors },
   } = useForm<RegisterFormValues>({
     defaultValues: INITIAL_REGISTER_FORM_VALUES,
-    resolver: yupResolver(registerSchema),
+    resolver: zodResolver(registerFormSchema),
   });
 
   const submitForm = handleSubmit(async (values): Promise<void> => {
@@ -55,12 +59,12 @@ const RegisterFormComponent: FC = (): ReactElement => {
       }}
       sx={{
         maxWidth: 520,
-        p: { xs: 2.5, md: 3.5 },
+        p: { xs: 2, md: 4 },
         border: `1px solid ${BORDER_COLORS.subtle}`,
         borderRadius: `${RADII.xl}px`,
         background: SURFACE_COLORS.glass,
         display: "grid",
-        gap: 2.5,
+        gap: 2,
       }}
     >
       {store.error && (
@@ -82,7 +86,9 @@ const RegisterFormComponent: FC = (): ReactElement => {
             placeholder={t("auth.fields.login.placeholder")}
             error={Boolean(errors.login)}
             helperText={
-              errors.login?.message ? t(errors.login.message) : undefined
+              errors.login?.message
+                ? t(getAuthValidationMessageKey(errors.login.message))
+                : undefined
             }
           />
         )}
@@ -102,7 +108,9 @@ const RegisterFormComponent: FC = (): ReactElement => {
             placeholder={t("auth.fields.email.placeholder")}
             error={Boolean(errors.email)}
             helperText={
-              errors.email?.message ? t(errors.email.message) : undefined
+              errors.email?.message
+                ? t(getAuthValidationMessageKey(errors.email.message))
+                : undefined
             }
           />
         )}
@@ -122,7 +130,9 @@ const RegisterFormComponent: FC = (): ReactElement => {
             placeholder={t("auth.fields.password.placeholder")}
             error={Boolean(errors.password)}
             helperText={
-              errors.password?.message ? t(errors.password.message) : undefined
+              errors.password?.message
+                ? t(getAuthValidationMessageKey(errors.password.message))
+                : undefined
             }
           />
         )}
@@ -143,7 +153,7 @@ const RegisterFormComponent: FC = (): ReactElement => {
             error={Boolean(errors.confirmPassword)}
             helperText={
               errors.confirmPassword?.message
-                ? t(errors.confirmPassword.message)
+                ? t(getAuthValidationMessageKey(errors.confirmPassword.message))
                 : undefined
             }
           />

@@ -1,28 +1,26 @@
-import { apiRequest } from "@/shared/api";
-
 import type {
   AuthResponse,
   LoginRequest,
   RegisterRequest,
-} from "../model/auth.types";
+} from "@talanar/contracts/auth";
+
+import { API_PATHS, apiService } from "@/shared/api";
 
 export const authApi = {
   login: (payload: LoginRequest): Promise<AuthResponse> =>
-    apiRequest<AuthResponse>("/auth/login", {
-      method: "POST",
-      body: JSON.stringify(payload),
+    apiService.publicPost<AuthResponse, LoginRequest>({
+      url: API_PATHS.LOGIN,
+      body: payload,
     }),
 
   register: (payload: RegisterRequest): Promise<AuthResponse> =>
-    apiRequest<AuthResponse>("/auth/register", {
-      method: "POST",
-      body: JSON.stringify(payload),
+    apiService.publicPost<AuthResponse, RegisterRequest>({
+      url: API_PATHS.REGISTER,
+      body: payload,
     }),
 
-  logout: (): Promise<void> =>
-    apiRequest<void>("/auth/logout", {
-      method: "POST",
-    }),
+  logout: (): Promise<void> => apiService.post<void>({ url: API_PATHS.LOGOUT }),
 
-  me: (): Promise<AuthResponse> => apiRequest<AuthResponse>("/auth/me"),
+  me: (): Promise<AuthResponse> =>
+    apiService.get<AuthResponse>({ url: API_PATHS.ME }),
 };

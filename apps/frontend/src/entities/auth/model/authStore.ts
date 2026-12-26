@@ -1,15 +1,16 @@
 import { makeAutoObservable, runInAction } from "mobx";
 
-import { ApiError } from "@/shared/api";
-
-import { authApi } from "../api/auth.api";
 import type {
-  AuthClientErrorCode,
   AuthResponse,
   AuthUser,
   LoginRequest,
   RegisterRequest,
-} from "./auth.types";
+} from "@talanar/contracts/auth";
+
+import { ApiError } from "@/shared/api";
+
+import { authApi } from "../api/auth.api";
+import type { AuthClientErrorCode } from "./auth.types";
 import { getAuthErrorCode } from "./auth.utils";
 
 export class AuthStore {

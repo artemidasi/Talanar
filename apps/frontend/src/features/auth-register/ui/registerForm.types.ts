@@ -1,6 +1,5 @@
-export type RegisterFormValues = {
-  login: string;
-  email: string;
-  password: string;
+import type { RegisterRequest } from "@/entities/auth";
+
+export type RegisterFormValues = RegisterRequest & {
   confirmPassword: string;
 };

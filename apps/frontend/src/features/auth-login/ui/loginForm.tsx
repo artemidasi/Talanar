@@ -13,9 +13,13 @@ import {
 
 import { observer } from "mobx-react-lite";
 
-import { yupResolver } from "@hookform/resolvers/yup";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-import { AUTH_ERROR_MESSAGES, useAuthStore } from "@/entities/auth";
+import {
+  AUTH_ERROR_MESSAGES,
+  getAuthValidationMessageKey,
+  useAuthStore,
+} from "@/entities/auth";
 
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
@@ -23,7 +27,7 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import { INITIAL_LOGIN_FORM_VALUES } from "./loginForm.constants";
 import type { LoginFormValues } from "./loginForm.types";
-import { loginSchema } from "./loginForm.utils";
+import { loginFormSchema } from "./loginForm.utils";
 
 const LoginFormComponent: FC = (): ReactElement => {
   const { t } = useTranslation();
@@ -34,7 +38,7 @@ const LoginFormComponent: FC = (): ReactElement => {
     formState: { errors },
   } = useForm<LoginFormValues>({
     defaultValues: INITIAL_LOGIN_FORM_VALUES,
-    resolver: yupResolver(loginSchema),
+    resolver: zodResolver(loginFormSchema),
   });
 
   const submitForm = handleSubmit(async (values): Promise<void> => {
@@ -51,12 +55,12 @@ const LoginFormComponent: FC = (): ReactElement => {
       }}
       sx={{
         maxWidth: 520,
-        p: { xs: 2.5, md: 3.5 },
+        p: { xs: 2, md: 4 },
         border: `1px solid ${BORDER_COLORS.subtle}`,
         borderRadius: `${RADII.xl}px`,
         background: SURFACE_COLORS.glass,
         display: "grid",
-        gap: 2.5,
+        gap: 2,
       }}
     >
       {store.error && (
@@ -78,7 +82,9 @@ const LoginFormComponent: FC = (): ReactElement => {
             placeholder={t("auth.fields.login.placeholder")}
             error={Boolean(errors.login)}
             helperText={
-              errors.login?.message ? t(errors.login.message) : undefined
+              errors.login?.message
+                ? t(getAuthValidationMessageKey(errors.login.message))
+                : undefined
             }
           />
         )}
@@ -98,7 +104,9 @@ const LoginFormComponent: FC = (): ReactElement => {
             placeholder={t("auth.fields.password.placeholder")}
             error={Boolean(errors.password)}
             helperText={
-              errors.password?.message ? t(errors.password.message) : undefined
+              errors.password?.message
+                ? t(getAuthValidationMessageKey(errors.password.message))
+                : undefined
             }
           />
         )}
