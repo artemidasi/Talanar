@@ -1,9 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import "@fontsource-variable/manrope/index.css";
-import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/cormorant-garamond/700.css";
+import "@fontsource-variable/lora/index.css";
+import "@fontsource-variable/nunito/index.css";
 
 import { App } from "@/app/app";
 import "@/app/styles/global.css";

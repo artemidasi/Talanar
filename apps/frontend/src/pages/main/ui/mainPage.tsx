@@ -52,15 +52,10 @@ const MainPageComponent: FC = (): ReactElement => {
           <Typography variant="overline" component="p" color="primary.light">
             {t("main.eyebrow")}
           </Typography>
-          <Typography variant="h1" sx={{ mt: 1, mb: 1.5 }}>
+          <Typography variant="h1" sx={{ mt: 1, mb: 2 }}>
             {t("main.title")}
           </Typography>
-          <Typography
-            color="text.secondary"
-            sx={{ fontSize: { xs: "1rem", md: "1.125rem" } }}
-          >
-            {t("main.lead")}
-          </Typography>
+          <Typography color="text.secondary">{t("main.lead")}</Typography>
           {showStartButton && (
             <Button
               component={Link}
@@ -81,7 +76,7 @@ const MainPageComponent: FC = (): ReactElement => {
             alignItems: "start",
             gridTemplateColumns: {
               xs: "1fr",
-              md: "minmax(0, 1.7fr) minmax(280px, 1fr)",
+              md: "minmax(0, 5fr) minmax(280px, 3fr)",
             },
           }}
         >
@@ -96,8 +91,8 @@ const MainPageComponent: FC = (): ReactElement => {
             <Card sx={{ borderRadius: `${RADII.lg}px` }}>
               <CardContent
                 sx={{
-                  gap: 1.5,
-                  p: { xs: 2.5, md: 3.5 },
+                  gap: 2,
+                  p: { xs: 2, md: 4 },
                   minHeight: { xs: 220, md: 280 },
                 }}
               >
@@ -150,7 +145,7 @@ const MainPageComponent: FC = (): ReactElement => {
             <Box
               component="nav"
               aria-label={t("main.links.title")}
-              sx={{ display: "grid", gap: 1.5 }}
+              sx={{ display: "grid", gap: 2 }}
             >
               {visibleLinks.map((link) => (
                 <Card
@@ -166,7 +161,7 @@ const MainPageComponent: FC = (): ReactElement => {
                     },
                   }}
                 >
-                  <CardContent sx={{ p: 2, gap: 0.5 }}>
+                  <CardContent sx={{ p: 2, gap: 1 }}>
                     <Typography variant="h3">{t(link.labelKey)}</Typography>
                     <Typography variant="body2" color="text.secondary">
                       {t(link.textKey)}

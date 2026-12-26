@@ -21,10 +21,7 @@ export const LegalAudienceSection: FC = (): ReactElement => {
       <Typography id="legal-stub-title" variant="h1" sx={{ mt: 1 }}>
         {t("legal.title")}
       </Typography>
-      <Typography
-        color="text.secondary"
-        sx={{ mt: 2, maxWidth: 640, fontSize: "1.125rem" }}
-      >
+      <Typography color="text.secondary" sx={{ mt: 2, maxWidth: 640 }}>
         {t("legal.text")}
       </Typography>
       <Box sx={{ mt: 3 }}>

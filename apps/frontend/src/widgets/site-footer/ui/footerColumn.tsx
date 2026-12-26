@@ -31,7 +31,7 @@ const FooterColumnComponent: FC<FooterColumnProps> = ({
         variant="overline"
         component="h2"
         color="primary.light"
-        sx={{ display: "block", mb: 1.5 }}
+        sx={{ display: "block", mb: 2 }}
       >
         {title}
       </Typography>

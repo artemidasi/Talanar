@@ -26,7 +26,7 @@ const QuickNavSectionComponent: FC = (): ReactElement => {
         display: "flex",
         flexWrap: "wrap",
         gap: 1,
-        p: 1.5,
+        p: 2,
         border: `1px solid ${BORDER_COLORS.subtle}`,
         borderRadius: `${RADII.lg}px`,
         background: SURFACE_COLORS.glass,
@@ -38,7 +38,7 @@ const QuickNavSectionComponent: FC = (): ReactElement => {
           href={link.href}
           size="small"
           color="secondary"
-          sx={{ px: 1.75 }}
+          sx={{ px: 2 }}
         >
           {t(link.labelKey)}
         </Button>

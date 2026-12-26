@@ -42,7 +42,7 @@ const SiteFooterComponent: FC = (): ReactElement => {
             <Typography
               variant="h6"
               component="p"
-              sx={{ mb: 0.5, letterSpacing: "0.08em" }}
+              sx={{ mb: 1, letterSpacing: 1 }}
             >
               {t("common.brand")}
             </Typography>

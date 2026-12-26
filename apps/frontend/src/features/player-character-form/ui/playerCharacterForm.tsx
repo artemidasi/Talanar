@@ -64,7 +64,7 @@ const PlayerCharacterFormComponent: FC = (): ReactElement => {
         aria-labelledby="player-character-success-title"
         sx={{
           maxWidth: 760,
-          p: { xs: 2.5, md: 3.5 },
+          p: { xs: 2, md: 4 },
           border: `1px solid ${BORDER_COLORS.accent}`,
           borderRadius: `${RADII.xl}px`,
           background: SURFACE_COLORS.glass,
@@ -75,16 +75,10 @@ const PlayerCharacterFormComponent: FC = (): ReactElement => {
         <Typography variant="overline" component="p" color="primary.light">
           {t("playerCharacter.success.eyebrow")}
         </Typography>
-        <Typography
-          id="player-character-success-title"
-          variant="h2"
-          sx={{ fontSize: { xs: "1.5rem", md: "1.9rem" } }}
-        >
+        <Typography id="player-character-success-title" variant="h3">
           {t("playerCharacter.success.title")}
         </Typography>
-        <Typography variant="h3" sx={{ fontSize: "1.25rem" }}>
-          {createdCharacter.name}
-        </Typography>
+        <Typography variant="h3">{createdCharacter.name}</Typography>
         <Stack
           component="dl"
           spacing={1}
@@ -123,7 +117,7 @@ const PlayerCharacterFormComponent: FC = (): ReactElement => {
           <Box
             sx={{
               display: "grid",
-              gap: 0.5,
+              gap: 1,
             }}
           >
             <Typography component="dt" color="text.secondary">
@@ -153,7 +147,7 @@ const PlayerCharacterFormComponent: FC = (): ReactElement => {
       }}
       sx={{
         maxWidth: 760,
-        p: { xs: 2.5, md: 3.5 },
+        p: { xs: 2, md: 4 },
         border: `1px solid ${BORDER_COLORS.subtle}`,
         borderRadius: `${RADII.xl}px`,
         background: SURFACE_COLORS.glass,

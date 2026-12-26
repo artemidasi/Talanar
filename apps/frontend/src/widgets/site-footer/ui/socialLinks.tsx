@@ -38,9 +38,9 @@ export const SocialLinks: FC = (): ReactElement => {
             sx={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 0.75,
-              px: 1.25,
-              py: 0.5,
+              gap: 1,
+              px: 1,
+              py: 1,
               border: `1px solid ${BORDER_COLORS.subtle}`,
               borderRadius: `${RADII.pill}px`,
               color: "text.secondary",

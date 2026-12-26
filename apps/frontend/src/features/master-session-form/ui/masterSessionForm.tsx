@@ -72,7 +72,7 @@ const MasterSessionFormComponent: FC = (): ReactElement => {
         aria-labelledby="master-session-success-title"
         sx={{
           maxWidth: 760,
-          p: { xs: 2.5, md: 3.5 },
+          p: { xs: 2, md: 4 },
           border: `1px solid ${BORDER_COLORS.accent}`,
           borderRadius: `${RADII.xl}px`,
           background: SURFACE_COLORS.glass,
@@ -83,16 +83,10 @@ const MasterSessionFormComponent: FC = (): ReactElement => {
         <Typography variant="overline" component="p" color="primary.light">
           {t("masterSession.success.eyebrow")}
         </Typography>
-        <Typography
-          id="master-session-success-title"
-          variant="h2"
-          sx={{ fontSize: { xs: "1.5rem", md: "1.9rem" } }}
-        >
+        <Typography id="master-session-success-title" variant="h3">
           {t("masterSession.success.title")}
         </Typography>
-        <Typography variant="h3" sx={{ fontSize: "1.25rem" }}>
-          {createdSession.title}
-        </Typography>
+        <Typography variant="h3">{createdSession.title}</Typography>
         {createdSession.description && (
           <Typography color="text.secondary">
             {createdSession.description}
@@ -169,7 +163,7 @@ const MasterSessionFormComponent: FC = (): ReactElement => {
       }}
       sx={{
         maxWidth: 760,
-        p: { xs: 2.5, md: 3.5 },
+        p: { xs: 2, md: 4 },
         border: `1px solid ${BORDER_COLORS.subtle}`,
         borderRadius: `${RADII.xl}px`,
         background: SURFACE_COLORS.glass,
@@ -182,7 +176,7 @@ const MasterSessionFormComponent: FC = (): ReactElement => {
           id="master-session-format-label"
           variant="subtitle1"
           component="p"
-          sx={{ fontWeight: 600, mb: 1.5 }}
+          sx={{ fontWeight: 600, mb: 2 }}
         >
           {t("masterSession.formatLabel")}
         </Typography>
@@ -202,7 +196,7 @@ const MasterSessionFormComponent: FC = (): ReactElement => {
               sx={{
                 display: "grid",
                 gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                gap: 1.5,
+                gap: 2,
                 width: "100%",
                 p: 0,
                 border: 0,
@@ -225,7 +219,7 @@ const MasterSessionFormComponent: FC = (): ReactElement => {
             >
               {SESSION_FORMATS.map((sessionFormat) => (
                 <ToggleButton key={sessionFormat} value={sessionFormat}>
-                  <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
+                  <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
                     <Typography
                       component="span"
                       variant="subtitle2"

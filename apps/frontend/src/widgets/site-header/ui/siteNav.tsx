@@ -31,7 +31,7 @@ const SiteNavComponent: FC = (): ReactElement | null => {
     <Stack
       component="nav"
       direction="row"
-      spacing={0.5}
+      spacing={1}
       useFlexGap
       aria-label={t("nav.label")}
       sx={{ flexWrap: "wrap", alignItems: "center" }}
@@ -51,7 +51,7 @@ const SiteNavComponent: FC = (): ReactElement | null => {
             color="primary"
             sx={{
               minWidth: 0,
-              px: 1.5,
+              px: 2,
               color: isActive ? "primary.contrastText" : "text.secondary",
             }}
           >

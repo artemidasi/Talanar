@@ -1,8 +1,8 @@
 import { GOLD, NEUTRAL, SILVER } from "./palette.constants";
 
 export const FONT_FAMILIES = {
-  body: "'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-  display: "'Cormorant Garamond', Georgia, 'Times New Roman', serif",
+  body: "'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  display: "'Lora Variable', 'Lora', Georgia, 'Times New Roman', serif",
   mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 } as const;
 
