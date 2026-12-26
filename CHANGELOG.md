@@ -1,3 +1,10 @@
+## [1.0.6](https://github.com/artemidasi/Talanar/compare/v1.0.5...v1.0.6) (2026-12-26)
+
+### Новые возможности
+
+* **auth:** добавить почту пользователя ([5edd294](https://github.com/artemidasi/Talanar/commit/5edd2941360ab00543213dd4fe6a30e69d0bdc733b80c9fca1cd3a144bca3a2d))
+* **auth:** сделать почту обязательной ([1bf4d37](https://github.com/artemidasi/Talanar/commit/1bf4d3784e1d79df351278d4f26384cac1b5f91de8918582d72780db10bf690e))
+
 ## [1.0.5](https://github.com/artemidasi/Talanar/compare/v1.0.4...v1.0.5) (2026-12-24)
 
 ### Документация
