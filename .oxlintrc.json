@@ -44,7 +44,8 @@
       {
         "allow": [
           "**/*.css",
-          "dotenv/config"
+          "dotenv/config",
+          "reflect-metadata"
         ]
       }
     ],

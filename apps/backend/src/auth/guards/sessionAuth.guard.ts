@@ -3,9 +3,11 @@ import type { IncomingMessage } from "node:http";
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 import type { CanActivate, ExecutionContext } from "@nestjs/common";
 
+import { AUTH_ERROR_CODES } from "@talanar/contracts/auth";
+import type { AuthUser } from "@talanar/contracts/auth";
+
 import { SESSION_COOKIE_NAME } from "../auth.constants.js";
 import { AuthService } from "../auth.service.js";
-import type { AuthUser } from "../auth.types.js";
 import { parseCookieHeader } from "../auth.utils.js";
 import { SessionService } from "../session.service.js";
 
@@ -33,7 +35,7 @@ export class SessionAuthGuard implements CanActivate {
 
     if (!user) {
       throw new UnauthorizedException({
-        code: "UNAUTHORIZED",
+        code: AUTH_ERROR_CODES.unauthorized,
         message: "Authentication required",
       });
     }

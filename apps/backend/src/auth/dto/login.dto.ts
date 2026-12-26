@@ -1,11 +1,12 @@
-import { IsNotEmpty, IsString } from "class-validator";
+import { authLoginSchema, authPasswordSchema } from "@talanar/contracts/auth";
+
+import { MatchesContractField } from "../../common/contractField.decorator.js";
+import { getAuthValidationMessage } from "../auth.validation.js";
 
 export class LoginDto {
-  @IsString({ message: "login must be a string" })
-  @IsNotEmpty({ message: "login is required" })
+  @MatchesContractField(authLoginSchema, getAuthValidationMessage)
   login!: string;
 
-  @IsString({ message: "password must be a string" })
-  @IsNotEmpty({ message: "password is required" })
+  @MatchesContractField(authPasswordSchema, getAuthValidationMessage)
   password!: string;
 }

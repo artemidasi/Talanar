@@ -13,19 +13,24 @@ import type { CookieSerializeOptions } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
 
 import {
+  AUTH_CONTROLLER_PATH,
+  AUTH_ROUTE_SEGMENTS,
+} from "@talanar/contracts/auth";
+import type { AuthResponse, AuthUser } from "@talanar/contracts/auth";
+
+import {
   SESSION_COOKIE_NAME,
   SESSION_COOKIE_PATH,
   SESSION_TTL_SECONDS,
 } from "./auth.constants.js";
 import { AuthService } from "./auth.service.js";
-import type { AuthResponse, AuthUser } from "./auth.types.js";
 import { CurrentUser } from "./decorators/currentUser.decorator.js";
 import { LoginDto } from "./dto/login.dto.js";
 import { RegisterDto } from "./dto/register.dto.js";
 import { SessionAuthGuard } from "./guards/sessionAuth.guard.js";
 import { SessionService } from "./session.service.js";
 
-@Controller("auth")
+@Controller(AUTH_CONTROLLER_PATH)
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
@@ -33,7 +38,7 @@ export class AuthController {
     private readonly adapterHost: HttpAdapterHost,
   ) {}
 
-  @Post("register")
+  @Post(AUTH_ROUTE_SEGMENTS.register)
   async register(
     @Body() dto: RegisterDto,
     @Cookies(SESSION_COOKIE_NAME) previousSessionId: string | undefined,
@@ -44,7 +49,7 @@ export class AuthController {
     return this.startSession(user, previousSessionId, response);
   }
 
-  @Post("login")
+  @Post(AUTH_ROUTE_SEGMENTS.login)
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() dto: LoginDto,
@@ -56,7 +61,7 @@ export class AuthController {
     return this.startSession(user, previousSessionId, response);
   }
 
-  @Post("logout")
+  @Post(AUTH_ROUTE_SEGMENTS.logout)
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
     @Cookies(SESSION_COOKIE_NAME) sessionId: string | undefined,
@@ -71,7 +76,7 @@ export class AuthController {
     });
   }
 
-  @Get("me")
+  @Get(AUTH_ROUTE_SEGMENTS.me)
   @UseGuards(SessionAuthGuard)
   me(@CurrentUser() user: AuthUser): AuthResponse {
     return { user };

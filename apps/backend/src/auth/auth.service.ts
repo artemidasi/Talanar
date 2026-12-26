@@ -5,6 +5,9 @@ import {
 } from "@nestjs/common";
 import type { OnModuleInit } from "@nestjs/common";
 
+import { AUTH_ERROR_CODES } from "@talanar/contracts/auth";
+import type { AuthUser } from "@talanar/contracts/auth";
+
 import { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import {
@@ -12,7 +15,6 @@ import {
   DEMO_USER_LOGIN,
   DEMO_USER_PASSWORD,
 } from "./auth.constants.js";
-import type { AuthUser } from "./auth.types.js";
 import {
   hashPassword,
   normalizeEmail,
@@ -70,13 +72,13 @@ export class AuthService implements OnModuleInit {
 
         if (conflictField === "email") {
           throw new ConflictException({
-            code: "EMAIL_ALREADY_EXISTS",
+            code: AUTH_ERROR_CODES.emailAlreadyExists,
             message: "A user with this email already exists",
           });
         }
 
         throw new ConflictException({
-          code: "LOGIN_ALREADY_EXISTS",
+          code: AUTH_ERROR_CODES.loginAlreadyExists,
           message: "A user with this login already exists",
         });
       }
@@ -91,7 +93,7 @@ export class AuthService implements OnModuleInit {
 
     if (!user || !verifyPassword(dto.password, user.passwordHash)) {
       throw new UnauthorizedException({
-        code: "INVALID_CREDENTIALS",
+        code: AUTH_ERROR_CODES.invalidCredentials,
         message: "Invalid login or password",
       });
     }
