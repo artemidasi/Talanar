@@ -1,7 +1,7 @@
 export type AuthUser = {
   id: string;
   login: string;
-  email: string | null;
+  email: string;
   createdAt: string;
 };
 

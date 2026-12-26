@@ -24,7 +24,7 @@ import type { RegisterDto } from "./dto/register.dto.js";
 
 type UserRecord = {
   id: string;
-  email: string | null;
+  email: string;
   login: string;
   createdAt: Date;
 };

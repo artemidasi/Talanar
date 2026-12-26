@@ -5,7 +5,7 @@ import { Prisma } from "../generated/prisma/client.js";
 type UserRow = {
   id: string;
   login: string;
-  email: string | null;
+  email: string;
   passwordHash: string;
   createdAt: Date;
 };
@@ -42,7 +42,7 @@ export function createFakePrisma() {
 
   const createUser = (data: {
     login: string;
-    email: string | null;
+    email: string;
     passwordHash: string;
   }): UserRow => {
     if (findUser({ login: data.login })) {
@@ -55,7 +55,7 @@ export function createFakePrisma() {
       );
     }
 
-    if (data.email !== null && findUser({ email: data.email })) {
+    if (findUser({ email: data.email })) {
       throw new Prisma.PrismaClientKnownRequestError(
         "Unique constraint failed",
         {
@@ -87,14 +87,14 @@ export function createFakePrisma() {
       create: async ({
         data,
       }: {
-        data: { login: string; email: string | null; passwordHash: string };
+        data: { login: string; email: string; passwordHash: string };
       }) => createUser(data),
       upsert: async ({
         where,
         create,
       }: {
         where: { login: string };
-        create: { login: string; email: string | null; passwordHash: string };
+        create: { login: string; email: string; passwordHash: string };
       }) => findUser(where) ?? createUser(create),
     },
     session: {
