@@ -1,3 +1,20 @@
+## [1.1.0](https://github.com/artemidasi/Talanar/compare/v1.0.6...v1.1.0) (2026-12-26)
+
+### Новые возможности
+
+* **backend:** проверять DTO по общим схемам контракта ([3a3bd3a](https://github.com/artemidasi/Talanar/commit/3a3bd3a152b83f47d5978f52c30bc4a18ca3111b869cbada72d7ef8697f29c46))
+* **contracts:** добавить общий пакет контракта API ([4cbd521](https://github.com/artemidasi/Talanar/commit/4cbd521a230df43ea54c20a84a33ffd6f2b4fd84aa263f462471df744e877698))
+* **frontend:** добавить приключения и разделы личного кабинета ([bf63a71](https://github.com/artemidasi/Talanar/commit/bf63a71fe4f9ec5c2440bcf9c2238190fbe8e044616a565148fc6174eeb96e2e))
+* **frontend:** перевести API и формы входа на общий контракт ([ccbeec8](https://github.com/artemidasi/Talanar/commit/ccbeec8add16c65540df4146a01a9b405c6a8b591f4e10551d64fdabf6392a41))
+
+### Документация
+
+* описать общий контракт API и обновить руководства ([75b71b1](https://github.com/artemidasi/Talanar/commit/75b71b16ec38e2a648941015cd2f0ca0892078a2be86ffa588d9b641c8c2654e))
+
+### Стиль
+
+* **frontend:** выровнять отступы и шрифты интерфейса ([7643741](https://github.com/artemidasi/Talanar/commit/76437417f049eccfac397fb6a7432cfd67bd3a4902f255eca75f132e40d4b280))
+
 ## [1.0.6](https://github.com/artemidasi/Talanar/compare/v1.0.5...v1.0.6) (2026-12-26)
 
 ### Новые возможности
