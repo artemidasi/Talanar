@@ -28,10 +28,17 @@ export const en = {
         label: "Login",
         placeholder: "For example, master",
       },
+
+      email: {
+        label: "Email",
+        placeholder: "For example, master@example.com",
+      },
+
       password: {
         label: "Password",
         placeholder: "Enter your password",
       },
+
       confirmPassword: {
         label: "Confirm password",
         placeholder: "Repeat your password",
@@ -48,7 +55,7 @@ export const en = {
     register: {
       eyebrow: "Registration",
       title: "Create an account",
-      lead: "Choose a login and password. An account is needed to work with sessions and characters.",
+      lead: "Choose a login, enter an email and a password. An account is needed to work with sessions and characters.",
       submit: "Register",
       haveAccount: "Already have an account?",
       loginLink: "Sign in",
@@ -63,10 +70,17 @@ export const en = {
       loginLength: "Login must be from 3 to 32 characters long.",
       loginFormat:
         "Login can contain only Latin letters, digits, and underscore.",
+
+      emailRequired: "Enter an email.",
+      emailLength: "Email must be at most 254 characters long.",
+      emailInvalid: "Enter an email in the name@example.com format.",
+      emailAlreadyExists: "A user with this email already exists.",
+
       passwordRequired: "Enter a password.",
       passwordLength: "Password must be from 6 to 64 characters long.",
       confirmRequired: "Repeat the password.",
       confirmMismatch: "Passwords do not match.",
+
       invalidCredentials: "Invalid login or password.",
       loginAlreadyExists: "A user with this login already exists.",
       unauthorized: "You need to sign in.",

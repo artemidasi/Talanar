@@ -40,6 +40,7 @@ const RegisterFormComponent: FC = (): ReactElement => {
   const submitForm = handleSubmit(async (values): Promise<void> => {
     await store.register({
       login: values.login,
+      email: values.email,
       password: values.password,
     });
   });
@@ -82,6 +83,26 @@ const RegisterFormComponent: FC = (): ReactElement => {
             error={Boolean(errors.login)}
             helperText={
               errors.login?.message ? t(errors.login.message) : undefined
+            }
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="email"
+        render={({ field }) => (
+          <TextField
+            {...field}
+            fullWidth
+            required
+            type="email"
+            autoComplete="email"
+            label={t("auth.fields.email.label")}
+            placeholder={t("auth.fields.email.placeholder")}
+            error={Boolean(errors.email)}
+            helperText={
+              errors.email?.message ? t(errors.email.message) : undefined
             }
           />
         )}

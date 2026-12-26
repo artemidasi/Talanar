@@ -1,6 +1,7 @@
 import * as yup from "yup";
 
 import {
+  AUTH_EMAIL_MAX_LENGTH,
   AUTH_LOGIN_MAX_LENGTH,
   AUTH_LOGIN_MIN_LENGTH,
   AUTH_LOGIN_PATTERN,
@@ -16,6 +17,12 @@ export const registerSchema = yup.object({
     .min(AUTH_LOGIN_MIN_LENGTH, "auth.errors.loginLength")
     .max(AUTH_LOGIN_MAX_LENGTH, "auth.errors.loginLength")
     .matches(AUTH_LOGIN_PATTERN, "auth.errors.loginFormat"),
+  email: yup
+    .string()
+    .trim()
+    .required("auth.errors.emailRequired")
+    .max(AUTH_EMAIL_MAX_LENGTH, "auth.errors.emailLength")
+    .email("auth.errors.emailInvalid"),
   password: yup
     .string()
     .required("auth.errors.passwordRequired")

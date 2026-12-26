@@ -1,11 +1,13 @@
 export type AuthUser = {
   id: string;
   login: string;
+  email: string | null;
   createdAt: string;
 };
 
 export type RegisterRequest = {
   login: string;
+  email: string;
   password: string;
 };
 
@@ -21,6 +23,7 @@ export type AuthResponse = {
 export type AuthErrorCode =
   | "INVALID_CREDENTIALS"
   | "LOGIN_ALREADY_EXISTS"
+  | "EMAIL_ALREADY_EXISTS"
   | "UNAUTHORIZED"
   | "VALIDATION_ERROR";
 

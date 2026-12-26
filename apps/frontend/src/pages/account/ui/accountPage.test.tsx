@@ -45,6 +45,7 @@ describe("AccountPage", () => {
     authStore.user = {
       id: "user-1",
       login: "master",
+      email: "master@example.com",
       createdAt: new Date().toISOString(),
     };
 

@@ -1,6 +1,7 @@
-import { IsString, Length, Matches } from "class-validator";
+import { IsEmail, IsString, Length, Matches, MaxLength } from "class-validator";
 
 import {
+  AUTH_EMAIL_MAX_LENGTH,
   AUTH_LOGIN_MAX_LENGTH,
   AUTH_LOGIN_MIN_LENGTH,
   AUTH_LOGIN_PATTERN,
@@ -23,4 +24,11 @@ export class RegisterDto {
     message: `password must be between ${AUTH_PASSWORD_MIN_LENGTH} and ${AUTH_PASSWORD_MAX_LENGTH} characters`,
   })
   password!: string;
+
+  @IsString({ message: "email must be a string" })
+  @MaxLength(AUTH_EMAIL_MAX_LENGTH, {
+    message: `email must be at most ${AUTH_EMAIL_MAX_LENGTH} characters`,
+  })
+  @IsEmail({}, { message: "email must be a valid email address" })
+  email!: string;
 }

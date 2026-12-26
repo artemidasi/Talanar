@@ -26,10 +26,17 @@ export const ru = {
         label: "Логин",
         placeholder: "Например, master",
       },
+
+      email: {
+        label: "Почта",
+        placeholder: "Например, master@example.com",
+      },
+
       password: {
         label: "Пароль",
         placeholder: "Введите пароль",
       },
+
       confirmPassword: {
         label: "Повторите пароль",
         placeholder: "Повторите пароль",
@@ -46,7 +53,7 @@ export const ru = {
     register: {
       eyebrow: "Регистрация",
       title: "Создание аккаунта",
-      lead: "Придумайте логин и пароль. Аккаунт нужен для работы с сессиями и персонажами.",
+      lead: "Придумайте логин, укажите почту и пароль. Аккаунт нужен для работы с сессиями и персонажами.",
       submit: "Зарегистрироваться",
       haveAccount: "Уже есть аккаунт?",
       loginLink: "Войти",
@@ -61,10 +68,17 @@ export const ru = {
       loginLength: "Логин должен быть от 3 до 32 символов.",
       loginFormat:
         "Логин может содержать только латинские буквы, цифры и подчёркивание.",
+
       passwordRequired: "Укажите пароль.",
       passwordLength: "Пароль должен быть от 6 до 64 символов.",
       confirmRequired: "Повторите пароль.",
       confirmMismatch: "Пароли не совпадают.",
+
+      emailRequired: "Укажите почту.",
+      emailLength: "Почта должна быть не длиннее 254 символов.",
+      emailInvalid: "Укажите почту в формате name@example.com.",
+      emailAlreadyExists: "Пользователь с такой почтой уже существует.",
+
       invalidCredentials: "Неверный логин или пароль.",
       loginAlreadyExists: "Пользователь с таким логином уже существует.",
       unauthorized: "Нужно войти в аккаунт.",

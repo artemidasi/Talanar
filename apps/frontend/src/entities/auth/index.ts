@@ -10,6 +10,7 @@ export type {
 export { getAuthErrorCode } from "./model/auth.utils";
 
 export {
+  AUTH_EMAIL_MAX_LENGTH,
   AUTH_ERROR_MESSAGES,
   AUTH_LOGIN_MAX_LENGTH,
   AUTH_LOGIN_MIN_LENGTH,
