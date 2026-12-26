@@ -9,25 +9,28 @@ apps/
   frontend/            React + Vite + TypeScript
     src/
       app/             инициализация: роутер, стили, корневой компонент
-      pages/           страницы (home)
-      widgets/         составные блоки страниц
-      features/        пользовательские сценарии
-      entities/        бизнес-сущности (backend-health)
-      shared/          переиспользуемый код (ui, lib)
+      pages/           страницы (main, about, adventures, account)
+      widgets/         составные блоки страниц (site-header, site-footer)
+      features/        пользовательские сценарии (вход, регистрация, формы мастера и игрока)
+      entities/        бизнес-сущности (auth, audience, character, session)
+      shared/          переиспользуемый код (api, config, i18n, lib, theme, ui)
     .storybook/        конфигурация Storybook
   backend/             NestJS (ESM)
     src/               app.module, контроллер и сервис
     prisma/            схема Prisma и миграции
     src/auth/          вход, регистрация, сессии в базе
     src/prisma/        PrismaService и PrismaModule
-  docs/
-    database.md        курс «Подключение базы данных»
-    email.md           курс «Почта пользователя»
-    prisma-schema.md   справочник по schema.prisma и запросам
-    talanar-database-course.pdf  курс в PDF
+packages/
+  contracts/           общий контракт API: типы, схемы, константы, коды ошибок
+docs/
+  contracts.md         общий контракт и валидация
+  database.md          курс «Подключение базы данных»
+  email.md             курс «Почта пользователя»
+  prisma-schema.md     справочник по schema.prisma и запросам
+  talanar-database-course.pdf  курс в PDF
 ```
 
-Слои `widgets` и `features` пока пустые — они появляются по мере роста приложения.
+Слои `entities`, `features` и `widgets` уже используются: вход и регистрация, формы мастера и игрока, навигация и футер.
 
 ## Команды
 
@@ -38,8 +41,8 @@ apps/
 | `npm run dev`           | backend (3000) и frontend (5173) вместе  |
 | `npm run dev:frontend`  | только Vite dev server                   |
 | `npm run dev:backend`   | только NestJS в watch-режиме             |
-| `npm run build`         | сборка обоих приложений                  |
-| `npm run typecheck`     | проверка типов в обоих приложениях       |
+| `npm run build`         | сборка контракта и обоих приложений      |
+| `npm run typecheck`     | проверка типов в контракте и приложениях |
 | `npm test`              | Jest в обоих приложениях                 |
 | `npm run lint`          | oxlint по всему репозиторию              |
 | `npm run storybook`     | Storybook на 6006                        |
@@ -47,7 +50,7 @@ apps/
 | `npm run release:minor` | релиз minor-версии из ветки `production` |
 | `npm run release:major` | релиз major-версии из ветки `production` |
 
-Frontend проксирует `/api` на `http://localhost:3000`, поэтому запросы к backend идут с того же origin.
+Frontend проксирует `/api` на `http://localhost:3000`, поэтому запросы к backend идут с того же origin. Корневые `build`, `typecheck` и `test` сначала собирают `@talanar/contracts`, поэтому приложения всегда видят свежие типы и схемы.
 
 ## Релизы
 
@@ -59,7 +62,7 @@ git merge develop
 npm run release:patch   # или release:minor, release:major
 ```
 
-Команда релиза сначала проверяет, что вы на ветке `production` и рабочая копия чистая, затем запускает `lint`, `typecheck`, `test` и `build`. После этого semantic-release поднимает версию в корне и в обоих приложениях (`package.json` и `package-lock.json`), обновляет `CHANGELOG.md`, создаёт релизный коммит и git-тег и отправляет их в `origin`. Если задан `GITHUB_TOKEN` или `GH_TOKEN`, также создаётся GitHub Release. После успешного релиза команда сама переключается на `develop`, подтягивает в неё `production` и отправляет `develop` в `origin`, чтобы версия в рабочей ветке сразу стала актуальной.
+Команда релиза сначала проверяет, что вы на ветке `production` и рабочая копия чистая, затем запускает `lint`, `typecheck`, `test` и `build`. После этого semantic-release поднимает версию в корне, в обоих приложениях и в `packages/contracts` (`package.json` и `package-lock.json`), обновляет `CHANGELOG.md`, создаёт релизный коммит и git-тег и отправляет их в `origin`. Если задан `GITHUB_TOKEN` или `GH_TOKEN`, также создаётся GitHub Release. После успешного релиза команда сама переключается на `develop`, подтягивает в неё `production` и отправляет `develop` в `origin`, чтобы версия в рабочей ветке сразу стала актуальной.
 
 Первый релиз будет версии `1.0.0` — так работает semantic-release при отсутствии предыдущих тегов. Дальше `release:patch`, `release:minor` и `release:major` поднимают версию на соответствующий уровень. Уровень версии задаёт команда релиза, а разделы `CHANGELOG.md` формируются из Conventional Commits.
 
@@ -132,6 +135,16 @@ npm run dev                                             # backend (3000) и fron
 - Сгенерированный клиент создаётся командой `npm run prisma:generate -w @talanar/backend` (входит в `build`).
 - При сборке на Vercel backend сначала запускает `prisma:deploy`, затем `build`.
 - Изменить схему: поправить `schema.prisma`, затем `npm run prisma:migrate -w @talanar/backend -- --name <имя>` и закоммитить схему вместе с новой папкой миграции.
+
+## Общий контракт API
+
+Типы, схемы валидации, константы, коды ошибок и пути запросов лежат в workspace-пакете `packages/contracts` (`@talanar/contracts`). Backend и frontend импортируют их из `@talanar/contracts/auth`. Пакет собирается в `dist`, поэтому корневые `build`, `typecheck` и `test` сначала собирают контракт. Подробности и правила валидации — в [docs/contracts.md](docs/contracts.md).
+
+Коротко:
+
+- DTO в Nest остаются классами с декораторами, а правила берут из общих zod-схем через `@MatchesContractField`.
+- Формы входа и регистрации на frontend используют те же схемы через `zodResolver`.
+- Тексты ошибок в контракт не входят: backend переводит коды в английские сообщения, frontend — в ключи переводов `ru` и `en`.
 
 ## Закрытые разделы
 

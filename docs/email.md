@@ -6,6 +6,8 @@
 
 Справочник по `schema.prisma` и запросам лежит в [prisma-schema.md](prisma-schema.md).
 
+Общий пакет типов, констант, кодов ошибок, путей и схем валидации описан в [contracts.md](contracts.md). Часть кода курса ниже уже переведена на этот пакет; актуальные места отмечены в главах.
+
 ---
 
 ## Содержание
@@ -264,6 +266,8 @@ export function normalizeEmail(email: string): string {
 
 ## 3.1. DTO регистрации
 
+> **Актуальное состояние.** DTO остались классами с декораторами, но правила проверки теперь берутся из общих zod-схем пакета `@talanar/contracts` через `@MatchesContractField`. Подробности — в [contracts.md](contracts.md). Код ниже показывает исходный шаг курса.
+
 Файл `apps/backend/src/auth/dto/register.dto.ts`. Добавь поле `email`:
 
 ```ts
@@ -312,7 +316,9 @@ export class RegisterDto {
 
 ## 3.2. Типы API
 
-Файл `apps/backend/src/auth/auth.types.ts`:
+> **Актуальное состояние.** `AuthUser` и `AuthResponse` лежат в `packages/contracts/src/auth/auth.types.ts`, а `RegisterRequest` и `LoginRequest` выводятся из zod-схем в `packages/contracts/src/auth/auth.schemas.ts`. В `apps/backend/src/auth/auth.types.ts` остался только `SessionRecord`. См. [contracts.md](contracts.md).
+
+Исходный вариант шага курса, когда типы ещё лежали на backend:
 
 ```ts
 export type AuthUser = {
@@ -713,48 +719,16 @@ npm run lint
 
 # Глава 5. Frontend: типы, ошибки, константы
 
-Frontend повторяет контракт backend: те же поля, те же коды ошибок. Это нормальная цена двух отдельных приложений. Общего пакета типов у нас пока нет; когда появится, эти файлы можно будет перевести на него. Сейчас главное — чтобы frontend и backend говорили на одном языке.
+Frontend и backend теперь берут общие типы, константы, коды ошибок, пути и схемы валидации из пакета `@talanar/contracts`. Подробно пакет и правила валидации описаны в [contracts.md](contracts.md).
 
 ## 5.1. Типы
 
-Файл `apps/frontend/src/entities/auth/model/auth.types.ts`:
+Общие типы лежат в `@talanar/contracts/auth`: `AuthUser`, `AuthResponse`, `LoginRequest`, `RegisterRequest`, `AuthErrorCode`, `AuthErrorResponse`. Frontend импортирует их через `@/entities/auth`, поэтому дублей в приложении нет.
+
+Файл `apps/frontend/src/entities/auth/model/auth.types.ts` теперь содержит только клиентский тип:
 
 ```ts
-export type AuthUser = {
-  id: string;
-  login: string;
-  email: string | null;
-  createdAt: string;
-};
-
-export type RegisterRequest = {
-  login: string;
-  email: string;
-  password: string;
-};
-
-export type LoginRequest = {
-  login: string;
-  password: string;
-};
-
-export type AuthResponse = {
-  user: AuthUser;
-};
-
-export type AuthErrorCode =
-  | "INVALID_CREDENTIALS"
-  | "LOGIN_ALREADY_EXISTS"
-  | "EMAIL_ALREADY_EXISTS"
-  | "UNAUTHORIZED"
-  | "VALIDATION_ERROR";
-
-export type AuthErrorResponse = {
-  statusCode: number;
-  code: AuthErrorCode;
-  message: string;
-  errors?: string[];
-};
+import type { AuthErrorCode } from "@talanar/contracts/auth";
 
 export type AuthClientErrorCode =
   AuthErrorCode | "NETWORK_ERROR" | "UNKNOWN_ERROR";
@@ -764,16 +738,11 @@ export type AuthClientErrorCode =
 
 ## 5.2. Константы и сообщения об ошибках
 
-Файл `apps/frontend/src/entities/auth/model/auth.constants.ts`:
+Лимиты и шаблон логина лежат в `packages/contracts/src/auth/auth.constants.ts` и экспортируются из `@/entities/auth`.
+
+Файл `apps/frontend/src/entities/auth/model/auth.constants.ts` хранит связь кодов ошибок с переводами:
 
 ```ts
-export const AUTH_LOGIN_MIN_LENGTH = 3;
-export const AUTH_LOGIN_MAX_LENGTH = 32;
-export const AUTH_LOGIN_PATTERN = /^[a-zA-Z0-9_]+$/;
-export const AUTH_EMAIL_MAX_LENGTH = 254;
-export const AUTH_PASSWORD_MIN_LENGTH = 6;
-export const AUTH_PASSWORD_MAX_LENGTH = 64;
-
 export const AUTH_ERROR_MESSAGES: Record<AuthClientErrorCode, string> = {
   INVALID_CREDENTIALS: "auth.errors.invalidCredentials",
   LOGIN_ALREADY_EXISTS: "auth.errors.loginAlreadyExists",
@@ -783,27 +752,38 @@ export const AUTH_ERROR_MESSAGES: Record<AuthClientErrorCode, string> = {
   NETWORK_ERROR: "auth.errors.networkError",
   UNKNOWN_ERROR: "auth.errors.unknownError",
 };
+
+export type AuthFormValidationError =
+  AuthValidationError | "confirmRequired" | "confirmMismatch";
+
+export const AUTH_VALIDATION_MESSAGE_KEYS: Record<
+  AuthFormValidationError,
+  string
+> = {
+  loginRequired: "auth.errors.loginRequired",
+  loginLength: "auth.errors.loginLength",
+  loginFormat: "auth.errors.loginFormat",
+  emailRequired: "auth.errors.emailRequired",
+  emailLength: "auth.errors.emailLength",
+  emailInvalid: "auth.errors.emailInvalid",
+  passwordRequired: "auth.errors.passwordRequired",
+  passwordLength: "auth.errors.passwordLength",
+  confirmRequired: "auth.errors.confirmRequired",
+  confirmMismatch: "auth.errors.confirmMismatch",
+};
 ```
 
-`AUTH_ERROR_MESSAGES` типизирован как `Record<AuthClientErrorCode, string>`: если добавил код ошибки в тип, но забыл сообщение — TypeScript укажет на ошибку. Это защита от «пришла ошибка, а показать её нечем».
+`AUTH_ERROR_MESSAGES` типизирован как `Record<AuthClientErrorCode, string>`: если добавил код ошибки в тип, но забыл сообщение — TypeScript укажет на ошибку. `AUTH_VALIDATION_MESSAGE_KEYS` переводит коды ошибок zod-схем в ключи i18n; `getAuthValidationMessageKey` в `auth.utils.ts` выбирает ключ и даёт запасной `auth.errors.validationError`.
 
 ## 5.3. Экспорт из сущности
 
-Файл `apps/frontend/src/entities/auth/index.ts`. В список экспортов констант добавь `AUTH_EMAIL_MAX_LENGTH`:
+Файл `apps/frontend/src/entities/auth/index.ts` реэкспортирует типы и константы из `@talanar/contracts/auth`, а также клиентские константы и функции перевода ошибок:
 
-```ts
-export {
-  AUTH_EMAIL_MAX_LENGTH,
-  AUTH_ERROR_MESSAGES,
-  AUTH_LOGIN_MAX_LENGTH,
-  AUTH_LOGIN_MIN_LENGTH,
-  AUTH_LOGIN_PATTERN,
-  AUTH_PASSWORD_MAX_LENGTH,
-  AUTH_PASSWORD_MIN_LENGTH,
-} from "./model/auth.constants";
-```
+- `AuthUser`, `AuthResponse`, `LoginRequest`, `RegisterRequest`, `AuthErrorCode`;
+- `AUTH_EMAIL_MAX_LENGTH`, `AUTH_LOGIN_MIN_LENGTH`, `AUTH_LOGIN_MAX_LENGTH`, `AUTH_LOGIN_PATTERN`, `AUTH_PASSWORD_MIN_LENGTH`, `AUTH_PASSWORD_MAX_LENGTH`;
+- `AUTH_ERROR_MESSAGES`, `AUTH_VALIDATION_MESSAGE_KEYS`, `getAuthErrorCode`, `getAuthValidationMessageKey`.
 
-Форма импортирует константы и сообщения только через `@/entities/auth`, а не из внутренних файлов. Это правило FSD: слой feature не залезает внутрь чужой сущности.
+Форма импортирует всё только через `@/entities/auth`, а не из внутренних файлов. Это правило FSD: слой feature не залезает внутрь чужой сущности.
 
 ---
 
@@ -814,10 +794,9 @@ export {
 Файл `apps/frontend/src/features/auth-register/ui/registerForm.types.ts`:
 
 ```ts
-export type RegisterFormValues = {
-  login: string;
-  email: string;
-  password: string;
+import type { RegisterRequest } from "@/entities/auth";
+
+export type RegisterFormValues = RegisterRequest & {
   confirmPassword: string;
 };
 ```
@@ -838,48 +817,31 @@ export const INITIAL_REGISTER_FORM_VALUES: RegisterFormValues = {
 Файл `registerForm.utils.ts`:
 
 ```ts
-import * as yup from "yup";
-
 import {
-  AUTH_EMAIL_MAX_LENGTH,
-  AUTH_LOGIN_MAX_LENGTH,
-  AUTH_LOGIN_MIN_LENGTH,
-  AUTH_LOGIN_PATTERN,
-  AUTH_PASSWORD_MAX_LENGTH,
-  AUTH_PASSWORD_MIN_LENGTH,
-} from "@/entities/auth";
+  authEmailSchema,
+  authLoginSchema,
+  authPasswordSchema,
+} from "@talanar/contracts/auth";
+import { z } from "zod";
 
-export const registerSchema = yup.object({
-  login: yup
-    .string()
-    .trim()
-    .required("auth.errors.loginRequired")
-    .min(AUTH_LOGIN_MIN_LENGTH, "auth.errors.loginLength")
-    .max(AUTH_LOGIN_MAX_LENGTH, "auth.errors.loginLength")
-    .matches(AUTH_LOGIN_PATTERN, "auth.errors.loginFormat"),
-  email: yup
-    .string()
-    .trim()
-    .required("auth.errors.emailRequired")
-    .max(AUTH_EMAIL_MAX_LENGTH, "auth.errors.emailLength")
-    .email("auth.errors.emailInvalid"),
-  password: yup
-    .string()
-    .required("auth.errors.passwordRequired")
-    .min(AUTH_PASSWORD_MIN_LENGTH, "auth.errors.passwordLength")
-    .max(AUTH_PASSWORD_MAX_LENGTH, "auth.errors.passwordLength"),
-  confirmPassword: yup
-    .string()
-    .required("auth.errors.confirmRequired")
-    .oneOf([yup.ref("password")], "auth.errors.confirmMismatch"),
-});
+export const registerFormSchema = z
+  .object({
+    login: z.string().trim().pipe(authLoginSchema),
+    email: z.string().trim().pipe(authEmailSchema),
+    password: authPasswordSchema,
+    confirmPassword: z.string().min(1, "confirmRequired"),
+  })
+  .refine((values) => values.confirmPassword === values.password, {
+    message: "confirmMismatch",
+    path: ["confirmPassword"],
+  });
 ```
 
-В схеме лежат **ключи переводов**, а не готовый текст. Текст живёт в `ru.constants.ts` и `en.constants.ts`, поэтому одна форма говорит на двух языках. `.trim()` обрезает пробелы до проверки — в отличие от backend DTO, здесь это удобно пользователю.
+Правила полей берутся из общих zod-схем пакета `@talanar/contracts/auth`. В схеме лежат **коды ошибок** (`confirmRequired`, `confirmMismatch`, коды из контракта), а не готовый текст. `getAuthValidationMessageKey` переводит код в ключ i18n, а текст живёт в `ru.constants.ts` и `en.constants.ts`. `.trim()` обрезает пробелы до проверки — в отличие от backend DTO, здесь это удобно пользователю. Поле `confirmPassword` есть только на frontend и в API не уходит. Подробности — в [contracts.md](contracts.md).
 
 ## 6.2. Форма
 
-Файл `apps/frontend/src/features/auth-register/ui/registerForm.tsx`.
+Файл `apps/frontend/src/features/auth-register/ui/registerForm.tsx`. Форма подключает общую схему через `zodResolver(registerFormSchema)` из `@hookform/resolvers/zod`.
 
 В `submitForm` добавь почту:
 
@@ -909,7 +871,11 @@ const submitForm = handleSubmit(async (values): Promise<void> => {
       label={t("auth.fields.email.label")}
       placeholder={t("auth.fields.email.placeholder")}
       error={Boolean(errors.email)}
-      helperText={errors.email?.message ? t(errors.email.message) : undefined}
+      helperText={
+        errors.email?.message
+          ? t(getAuthValidationMessageKey(errors.email.message))
+          : undefined
+      }
     />
   )}
 />
@@ -917,9 +883,9 @@ const submitForm = handleSubmit(async (values): Promise<void> => {
 
 Детали, которые важны:
 
-- `type="email"` — на телефоне откроется клавиатура с `@`, браузер подскажет сохранённые адреса. Это удобство, не замена проверке: `noValidate` у формы отключает встроенную браузерную валидацию, всё решает yup и backend.
+- `type="email"` — на телефоне откроется клавиатура с `@`, браузер подскажет сохранённые адреса. Это удобство, не замена проверке: `noValidate` у формы отключает встроенную браузерную валидацию, всё решают zod-схема формы и backend.
 - `autoComplete="email"` — менеджер паролей поймёт, что это почта.
-- Ошибка показывается тем же способом, что у логина: `helperText` берёт ключ перевода из `errors.email.message`.
+- Ошибка показывается тем же способом, что у логина: `helperText` переводит код из `errors.email.message` в ключ i18n через `getAuthValidationMessageKey`.
 - Ошибка от сервера (`EMAIL_ALREADY_EXISTS`) показывается в общем `Alert` над формой — она уже работает через `AUTH_ERROR_MESSAGES`.
 
 ## 6.3. Переводы
@@ -999,7 +965,7 @@ grep -rn "createdAt: new Date" apps/frontend/src
 npm run typecheck -w @talanar/frontend
 npm test -w @talanar/frontend
 npm run lint
-npx prettier --check "apps/**/*.{ts,tsx,mts,js}"
+npx prettier --check "{apps,packages}/**/*.{ts,tsx,mts,js}"
 ```
 
 Ожидаем: typecheck чистый, тесты зелёные, lint без новых предупреждений, Prettier без замечаний. Если Prettier ругается — `npm run lint:fix`, затем снова проверки.
@@ -1149,8 +1115,7 @@ ALTER TABLE "users" ALTER COLUMN "email" SET NOT NULL;
 Раз `null` больше невозможен, честно отрази это в типах:
 
 - `apps/backend/src/auth/auth.service.ts`: в `UserRecord` → `email: string;`;
-- `apps/backend/src/auth/auth.types.ts`: в `AuthUser` → `email: string;`;
-- `apps/frontend/src/entities/auth/model/auth.types.ts`: в `AuthUser` → `email: string;`.
+- `packages/contracts/src/auth/auth.types.ts`: в `AuthUser` → `email: string;` — общий тип для backend и frontend.
 
 TypeScript сам подскажет, если где-то остался код, рассчитанный на `null`. В `fakePrisma` можно оставить `email: string | null` — это фейк, он не обязан быть строже реальной схемы, но можешь и сузить до `string`, если хочешь полного совпадения.
 
@@ -1194,10 +1159,10 @@ docker exec talanar-db psql -U talanar -d talanar -c '\d users'
 1. **Схема.** Решить, обязательное поле или нет. Если в таблице уже есть строки — сначала `?` (nullable).
 2. **Миграция expand.** `npm run prisma:migrate -w @talanar/backend -- --name <имя> --create-only`, посмотреть SQL, дописать backfill с `WHERE ... IS NULL`, применить `npm run prisma:migrate -w @talanar/backend`.
 3. **Проверка базы.** `\d users`, `select` данных, `_prisma_migrations`.
-4. **Backend.** Константы → `normalize*` → DTO (валидация) → типы API → сервис → обработка `P2002` → `toAuthUser`.
-5. **Тесты backend.** Фейк повторяет новый контракт (уникальность), тесты проверяют нормализацию и конфликт.
-6. **Frontend.** Типы и коды ошибок → константы → экспорт из `entities/auth` → тип формы, значения, yup-схема → поле в форме → переводы `ru` и `en` → тестовые объекты `AuthUser`.
-7. **Проверки.** `typecheck`, `test`, `lint`, `prettier` в обоих приложениях.
+4. **Backend.** Схемы и типы в `@talanar/contracts` → `normalize*` → DTO с `@MatchesContractField` → сообщения валидации → сервис → обработка `P2002` → `toAuthUser`.
+5. **Тесты backend.** Фейк повторяет новый контракт (уникальность), тесты проверяют нормализацию и конфликт; тест синхронности проверяет DTO против схем.
+6. **Frontend.** Экспорт из `entities/auth` → тип формы, значения, zod-схема на общих схемах → поле в форме → ключи валидации и переводы `ru` и `en` → тестовые объекты `AuthUser`.
+7. **Проверки.** `typecheck`, `test`, `lint`, `prettier` в контракте и обоих приложениях.
 8. **Вживую.** `curl`, `psql`, браузер.
 9. **Contract (если нужно).** Проверить `where ... is null`, убрать `?`, миграция, сузить типы, снова проверки.
 10. **Коммит.** Схема и папка миграции — в одном коммите с кодом. Например: `feat(auth): добавить почту пользователя`.
@@ -1215,6 +1180,7 @@ docker exec talanar-db psql -U talanar -d talanar -c '\d users'
 | В `en` не хватает ключа                                        | добавил текст только в `ru`                                        | добавь тот же ключ в `en.constants.ts`: тип `TranslationSchema` проверит соответствие        |
 | Форма не показывает ошибку «почта занята»                      | нет кода `EMAIL_ALREADY_EXISTS` в `AUTH_ERROR_MESSAGES` или в i18n | проверь цепочку: backend code → `AuthErrorCode` → `AUTH_ERROR_MESSAGES` → ключ в `ru` и `en` |
 | Миграция `add_user_email` применена, а у мастера пустая почта  | в SQL не добавил backfill или условие не совпало с логином         | проверь `WHERE "login" = 'master'`; для уже применённой миграции создай новую `UPDATE`       |
+| TypeScript не видит `@talanar/contracts/auth`                   | пакет контракта ещё не собран или правки не собраны                | `npm run build -w @talanar/contracts` или корневой `npm run typecheck`                        |
 
 ## 9.3. Что дальше (не в этом курсе)
 
@@ -1222,5 +1188,5 @@ docker exec talanar-db psql -U talanar -d talanar -c '\d users'
 - **Подтверждение почты.** Понадобится таблица токенов подтверждения (как `sessions`, только для почты), отправка писем через почтовый сервис и статус `emailVerifiedAt`.
 - **Смена почты в личном кабинете.** Новый защищённый маршрут, проверка пароля, письмо на новый адрес, обработка `P2002`.
 - **Строгая уникальность на уровне базы.** Сейчас регистр приводит в порядок код. Если в таблицу будут писать другие сервисы, можно включить расширение `citext` (регистронезависимый текст) для колонки `email` или сделать функциональный уникальный индекс `LOWER(email)` — это отдельная миграция с ручным SQL.
-- **Общий пакет типов и констант.** Сейчас `AuthUser`, коды ошибок и лимиты продублированы в `apps/backend` и `apps/frontend`. Это терпимо, пока приложений два и контракт маленький. Когда контракт начнёт расти, вынеси общие типы в отдельный workspace-пакет.
+- **Общий пакет и валидация.** Уже сделано: типы, константы, коды ошибок, пути и zod-схемы лежат в `packages/contracts` (`@talanar/contracts`). DTO в Nest используют правила схем через декоратор, формы входа и регистрации — те же схемы. Устройство пакета и решение отложить типизированный клиент — в [contracts.md](contracts.md).
 - **Очистка и приватность.** Почта — персональные данные: не пиши её в логи целиком, не возвращай чужие почты в публичных списках.
