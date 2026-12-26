@@ -47,6 +47,7 @@ const plugins = [
         "package-lock.json",
         "apps/frontend/package.json",
         "apps/backend/package.json",
+        "packages/contracts/package.json",
         "CHANGELOG.md",
       ],
       message:

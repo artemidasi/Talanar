@@ -13,6 +13,7 @@ const PACKAGE_FILES = [
   "package.json",
   "apps/frontend/package.json",
   "apps/backend/package.json",
+  "packages/contracts/package.json",
 ];
 
 for (const file of PACKAGE_FILES) {
@@ -26,7 +27,12 @@ const lock = JSON.parse(readFileSync(lockPath, "utf8"));
 lock.version = version;
 
 if (lock.packages) {
-  for (const entry of ["", "apps/frontend", "apps/backend"]) {
+  for (const entry of [
+    "",
+    "apps/frontend",
+    "apps/backend",
+    "packages/contracts",
+  ]) {
     if (lock.packages[entry]) {
       lock.packages[entry].version = version;
     }
