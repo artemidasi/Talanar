@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/artemidasi/Talanar/compare/v1.1.0...v1.1.1) (2026-12-28)
+
+### Новые возможности
+
+* **frontend:** перевести авторизацию на TanStack Query и добавить StorageService ([5713a6f](https://github.com/artemidasi/Talanar/commit/5713a6fd54e5c553742712805111d3bf275fee3599ab98b84d7adcce305135ac))
+
 ## [1.1.0](https://github.com/artemidasi/Talanar/compare/v1.0.6...v1.1.0) (2026-12-26)
 
 ### Новые возможности
