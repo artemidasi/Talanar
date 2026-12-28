@@ -18,8 +18,8 @@ const AUTH_VALIDATION_MESSAGES: Record<AuthValidationError, string> = {
   passwordRequired: "password is required",
 };
 
-export function getAuthValidationMessage(code: string): string {
+export const getAuthValidationMessage = (code: string): string => {
   return Object.hasOwn(AUTH_VALIDATION_MESSAGES, code)
     ? AUTH_VALIDATION_MESSAGES[code as AuthValidationError]
     : "invalid value";
-}
+};

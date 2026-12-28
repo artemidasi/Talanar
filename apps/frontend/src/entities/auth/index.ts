@@ -10,8 +10,14 @@ export {
 } from "./model/auth.constants";
 export type { AuthFormValidationError } from "./model/auth.constants";
 
-export { AuthStore, authStore } from "./model/authStore";
-export { useAuthStore } from "./model/useAuthStore.hooks";
+export {
+  authKeys,
+  useAuthUser,
+  useLogin,
+  useLogout,
+  useRegister,
+} from "./model/useAuth.hooks";
+export type { AuthUserState } from "./model/useAuth.hooks";
 export type {
   AuthErrorCode,
   AuthErrorResponse,

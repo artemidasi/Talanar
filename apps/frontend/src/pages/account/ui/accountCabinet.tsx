@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link, useLocation } from "react-router";
 
 import {
@@ -20,7 +20,7 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 import { ACCOUNT_SECTION_IDS } from "../model/account.constants";
 import { ACCOUNT_SECTIONS } from "./accountSections";
 
-const AccountCabinetComponent: FC = (): ReactElement | null => {
+const AccountCabinetComponent: React.FC = () => {
   const { t } = useTranslation();
   const { audience } = useAudience();
   const { hash } = useLocation();
@@ -116,4 +116,4 @@ const AccountCabinetComponent: FC = (): ReactElement | null => {
   );
 };
 
-export const AccountCabinet: FC = observer(AccountCabinetComponent);
+export const AccountCabinet: React.FC = observer(AccountCabinetComponent);

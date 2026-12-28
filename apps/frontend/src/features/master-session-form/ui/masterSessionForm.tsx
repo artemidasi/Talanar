@@ -1,5 +1,4 @@
-import type { FC, ReactElement } from "react";
-import { useState } from "react";
+import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import {
@@ -36,11 +35,11 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 import { INITIAL_MASTER_SESSION_FORM_VALUES } from "./masterSessionForm.constants";
 import { masterSessionSchema } from "./masterSessionForm.utils";
 
-const MasterSessionFormComponent: FC = (): ReactElement => {
+const MasterSessionFormComponent: React.FC = () => {
   const { t } = useTranslation();
   const store = useSessionStore();
   const [createdSession, setCreatedSession] =
-    useState<MasterSessionDraft | null>(null);
+    React.useState<MasterSessionDraft | null>(null);
   const {
     control,
     handleSubmit,
@@ -354,4 +353,4 @@ const MasterSessionFormComponent: FC = (): ReactElement => {
   );
 };
 
-export const MasterSessionForm: FC = observer(MasterSessionFormComponent);
+export const MasterSessionForm: React.FC = observer(MasterSessionFormComponent);

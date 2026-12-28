@@ -1,10 +1,10 @@
-import { useEffect } from "react";
+import * as React from "react";
 import { useLocation } from "react-router";
 
-export function useScrollToHash(): void {
+export const useScrollToHash = (): void => {
   const { hash } = useLocation();
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!hash) {
       return;
     }
@@ -13,4 +13,4 @@ export function useScrollToHash(): void {
     const element = document.getElementById(id);
     element?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   }, [hash]);
-}
+};

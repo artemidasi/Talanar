@@ -1,21 +1,19 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, Button } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser } from "@/entities/auth";
 
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import { QUICK_LINKS } from "./quickNavSection.constants";
 
-const QuickNavSectionComponent: FC = (): ReactElement => {
+const QuickNavSectionComponent: React.FC = () => {
   const { t } = useTranslation();
-  const authStore = useAuthStore();
+  const { user } = useAuthUser();
   const visibleLinks = QUICK_LINKS.filter(
-    (link) => !("requiresAuth" in link) || Boolean(authStore.user),
+    (link) => !("requiresAuth" in link) || Boolean(user),
   );
 
   return (
@@ -47,4 +45,4 @@ const QuickNavSectionComponent: FC = (): ReactElement => {
   );
 };
 
-export const QuickNavSection: FC = observer(QuickNavSectionComponent);
+export const QuickNavSection: React.FC = QuickNavSectionComponent;

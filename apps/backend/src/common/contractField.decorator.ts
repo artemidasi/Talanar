@@ -10,22 +10,20 @@ type ContractSchema = {
       };
 };
 
-export function MatchesContractField(
+export const MatchesContractField = (
   schema: ContractSchema,
   translate: (code: string) => string,
   options?: ValidationOptions,
-) {
-  return function (object: object, propertyName: string): void {
+) => {
+  return (object: object, propertyName: string): void => {
     registerDecorator({
       name: "matchesContractField",
       target: object.constructor,
       propertyName,
       options,
       validator: {
-        validate(value: unknown): boolean {
-          return schema.safeParse(value).success;
-        },
-        defaultMessage(args: ValidationArguments): string {
+        validate: (value: unknown): boolean => schema.safeParse(value).success,
+        defaultMessage: (args: ValidationArguments): string => {
           const result = schema.safeParse(args.value);
           const code = result.success
             ? undefined
@@ -36,4 +34,4 @@ export function MatchesContractField(
       },
     });
   };
-}
+};

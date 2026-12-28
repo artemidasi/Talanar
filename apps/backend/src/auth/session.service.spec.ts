@@ -5,10 +5,10 @@ import { createFakePrisma } from "../testing/fakePrisma.js";
 import { SESSION_TTL_SECONDS } from "./auth.constants.js";
 import { SessionService } from "./session.service.js";
 
-function createSessionService() {
+const createSessionService = () => {
   const prisma = createFakePrisma();
   return new SessionService(prisma as unknown as PrismaService);
-}
+};
 
 describe("SessionService", () => {
   it("creates, finds and deletes a session", async () => {

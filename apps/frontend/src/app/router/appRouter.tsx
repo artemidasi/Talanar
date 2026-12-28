@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 
 import { AppLayout } from "@/app/layouts/appLayout";
@@ -10,7 +10,7 @@ import { MainPage } from "@/pages/main";
 
 import { ROUTES } from "@/shared/config";
 
-export const AppRouter: FC = (): ReactElement => {
+export const AppRouter: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>

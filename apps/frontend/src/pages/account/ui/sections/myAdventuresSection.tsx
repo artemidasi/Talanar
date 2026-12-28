@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, Typography } from "@mui/material";
 
@@ -13,7 +13,7 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import { ACCOUNT_SECTION_IDS } from "../../model/account.constants";
 
-const MyAdventuresSectionComponent: FC = (): ReactElement => {
+const MyAdventuresSectionComponent: React.FC = () => {
   const { t, i18n } = useTranslation();
   const store = useSessionStore();
   const titleId = `account-${ACCOUNT_SECTION_IDS.adventures}-title`;
@@ -142,4 +142,6 @@ const MyAdventuresSectionComponent: FC = (): ReactElement => {
   );
 };
 
-export const MyAdventuresSection: FC = observer(MyAdventuresSectionComponent);
+export const MyAdventuresSection: React.FC = observer(
+  MyAdventuresSectionComponent,
+);

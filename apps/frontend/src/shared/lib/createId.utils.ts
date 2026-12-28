@@ -1,4 +1,4 @@
-export function createId(prefix: string): string {
+export const createId = (prefix: string): string => {
   if (
     typeof crypto !== "undefined" &&
     typeof crypto.randomUUID === "function"
@@ -7,4 +7,4 @@ export function createId(prefix: string): string {
   }
 
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
+};

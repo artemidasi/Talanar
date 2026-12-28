@@ -2,7 +2,7 @@
 
 Справочник по пакету `@talanar/contracts`: что в нём лежит, как backend и frontend проверяют запросы и почему типизированный клиент пока отложен.
 
-Пакет лежит в `packages/contracts`. Общая информация о проекте — в [README](../README.md), курс про почту — в [email.md](email.md).
+Пакет лежит в `packages/contracts`. Общая информация о проекте — в [README](../README.md).
 
 ---
 

@@ -1,19 +1,15 @@
-import { useEffect } from "react";
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
-import { authStore } from "@/entities/auth";
-
+import { AppQueryProvider } from "./providers/appQueryProvider";
 import { AppThemeProvider } from "./providers/appThemeProvider";
 import { AppRouter } from "./router/appRouter";
 
-export const App: FC = (): ReactElement => {
-  useEffect(() => {
-    void authStore.fetchMe();
-  }, []);
-
+export const App: React.FC = () => {
   return (
-    <AppThemeProvider>
-      <AppRouter />
-    </AppThemeProvider>
+    <AppQueryProvider>
+      <AppThemeProvider>
+        <AppRouter />
+      </AppThemeProvider>
+    </AppQueryProvider>
   );
 };

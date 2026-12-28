@@ -1,5 +1,4 @@
-import type { FC, ReactElement } from "react";
-import { useState } from "react";
+import * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import {
@@ -33,11 +32,11 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 import { INITIAL_PLAYER_CHARACTER_FORM_VALUES } from "./playerCharacterForm.constants";
 import { playerCharacterSchema } from "./playerCharacterForm.utils";
 
-const PlayerCharacterFormComponent: FC = (): ReactElement => {
+const PlayerCharacterFormComponent: React.FC = () => {
   const { t } = useTranslation();
   const store = useCharacterStore();
   const [createdCharacter, setCreatedCharacter] =
-    useState<PlayerCharacterDraft | null>(null);
+    React.useState<PlayerCharacterDraft | null>(null);
   const {
     control,
     handleSubmit,
@@ -276,4 +275,6 @@ const PlayerCharacterFormComponent: FC = (): ReactElement => {
   );
 };
 
-export const PlayerCharacterForm: FC = observer(PlayerCharacterFormComponent);
+export const PlayerCharacterForm: React.FC = observer(
+  PlayerCharacterFormComponent,
+);

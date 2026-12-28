@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import * as React from "react";
 
 import type { Preview } from "@storybook/react-vite";
 
@@ -9,7 +9,8 @@ const preview: Preview = {
     layout: "centered",
   },
   decorators: [
-    (Story) => createElement(AppThemeProvider, null, createElement(Story)),
+    (Story) =>
+      React.createElement(AppThemeProvider, null, React.createElement(Story)),
   ],
 };
 

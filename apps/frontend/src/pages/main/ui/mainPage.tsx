@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link } from "react-router";
 
 import {
@@ -15,7 +15,7 @@ import {
 import { observer } from "mobx-react-lite";
 
 import { hasAudienceFeature, useAudience } from "@/entities/audience";
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser } from "@/entities/auth";
 
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
@@ -23,11 +23,11 @@ import { BORDER_COLORS, RADII, TRANSITIONS } from "@/shared/theme";
 
 import { MAIN_LINKS, NEWS_TOPICS } from "./mainPage.constants";
 
-const MainPageComponent: FC = (): ReactElement => {
+const MainPageComponent: React.FC = () => {
   const { t } = useTranslation();
   const { audience } = useAudience();
-  const authStore = useAuthStore();
-  const isAuthenticated = Boolean(authStore.user);
+  const { user } = useAuthUser();
+  const isAuthenticated = Boolean(user);
   const showStartButton = hasAudienceFeature(audience, "individualContent");
   const visibleLinks = MAIN_LINKS.filter((link) => {
     if ("feature" in link && !hasAudienceFeature(audience, link.feature)) {
@@ -177,4 +177,4 @@ const MainPageComponent: FC = (): ReactElement => {
   );
 };
 
-export const MainPage: FC = observer(MainPageComponent);
+export const MainPage: React.FC = observer(MainPageComponent);

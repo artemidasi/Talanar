@@ -1,4 +1,4 @@
-import type { FC, MouseEvent, ReactElement } from "react";
+import type * as React from "react";
 
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 
@@ -12,7 +12,7 @@ import {
 import { LANGUAGE_LABELS } from "./languageSwitcher.constants";
 
 const handleLanguageChange = (
-  _event: MouseEvent<HTMLElement>,
+  _event: React.MouseEvent<HTMLElement>,
   value: unknown,
 ): void => {
   if (isSupportedLanguage(value)) {
@@ -20,7 +20,7 @@ const handleLanguageChange = (
   }
 };
 
-export const LanguageSwitcher: FC = (): ReactElement => {
+export const LanguageSwitcher: React.FC = () => {
   const { t, i18n } = useTranslation();
   const currentLanguage = isSupportedLanguage(i18n.resolvedLanguage)
     ? i18n.resolvedLanguage

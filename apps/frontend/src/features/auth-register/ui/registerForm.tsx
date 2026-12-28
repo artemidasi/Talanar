@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link } from "react-router";
 
@@ -11,14 +11,13 @@ import {
   Typography,
 } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
   AUTH_ERROR_MESSAGES,
+  getAuthErrorCode,
   getAuthValidationMessageKey,
-  useAuthStore,
+  useRegister,
 } from "@/entities/auth";
 
 import { ROUTES } from "@/shared/config";
@@ -29,9 +28,12 @@ import { INITIAL_REGISTER_FORM_VALUES } from "./registerForm.constants";
 import type { RegisterFormValues } from "./registerForm.types";
 import { registerFormSchema } from "./registerForm.utils";
 
-const RegisterFormComponent: FC = (): ReactElement => {
+const RegisterFormComponent: React.FC = () => {
   const { t } = useTranslation();
-  const store = useAuthStore();
+  const registerMutation = useRegister();
+  const authError = registerMutation.error
+    ? getAuthErrorCode(registerMutation.error)
+    : null;
   const {
     control,
     handleSubmit,
@@ -41,8 +43,8 @@ const RegisterFormComponent: FC = (): ReactElement => {
     resolver: zodResolver(registerFormSchema),
   });
 
-  const submitForm = handleSubmit(async (values): Promise<void> => {
-    await store.register({
+  const submitForm = handleSubmit((values): void => {
+    registerMutation.mutate({
       login: values.login,
       email: values.email,
       password: values.password,
@@ -54,7 +56,7 @@ const RegisterFormComponent: FC = (): ReactElement => {
       component="form"
       noValidate
       onSubmit={(event) => {
-        store.clearError();
+        registerMutation.reset();
         void submitForm(event);
       }}
       sx={{
@@ -67,9 +69,9 @@ const RegisterFormComponent: FC = (): ReactElement => {
         gap: 2,
       }}
     >
-      {store.error && (
+      {authError && (
         <Alert severity="error" variant="outlined">
-          {t(AUTH_ERROR_MESSAGES[store.error])}
+          {t(AUTH_ERROR_MESSAGES[authError])}
         </Alert>
       )}
 
@@ -165,7 +167,7 @@ const RegisterFormComponent: FC = (): ReactElement => {
           type="submit"
           variant="contained"
           size="large"
-          disabled={store.isLoading}
+          disabled={registerMutation.isPending}
         >
           {t("auth.register.submit")}
         </Button>
@@ -181,4 +183,4 @@ const RegisterFormComponent: FC = (): ReactElement => {
   );
 };
 
-export const RegisterForm: FC = observer(RegisterFormComponent);
+export const RegisterForm: React.FC = RegisterFormComponent;

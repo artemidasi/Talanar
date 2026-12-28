@@ -12,29 +12,29 @@ import { RegisterDto } from "./dto/register.dto.js";
 
 type DtoClass = new () => object;
 
-async function isValidDto(
+const isValidDto = async (
   dtoClass: DtoClass,
   payload: Record<string, unknown>,
-): Promise<boolean> {
+): Promise<boolean> => {
   const errors = await validate(plainToInstance(dtoClass, payload), {
     whitelist: true,
     forbidNonWhitelisted: true,
   });
 
   return errors.length === 0;
-}
+};
 
-async function getDtoMessages(
+const getDtoMessages = async (
   dtoClass: DtoClass,
   payload: Record<string, unknown>,
-): Promise<string[]> {
+): Promise<string[]> => {
   const errors = await validate(plainToInstance(dtoClass, payload), {
     whitelist: true,
     forbidNonWhitelisted: true,
   });
 
   return errors.flatMap((error) => Object.values(error.constraints ?? {}));
-}
+};
 
 const registerCases: { payload: Record<string, unknown>; valid: boolean }[] = [
   {

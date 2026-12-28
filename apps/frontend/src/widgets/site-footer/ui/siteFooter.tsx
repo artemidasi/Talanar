@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, Container, Divider, Typography } from "@mui/material";
 
@@ -14,7 +14,7 @@ import { FooterColumn } from "./footerColumn";
 import { CURRENT_YEAR } from "./siteFooter.constants";
 import { SocialLinks } from "./socialLinks";
 
-const SiteFooterComponent: FC = (): ReactElement => {
+const SiteFooterComponent: React.FC = () => {
   const { t } = useTranslation();
   const { audience } = useAudience();
   const showIndividualLinks = hasAudienceFeature(audience, "individualContent");
@@ -84,4 +84,4 @@ const SiteFooterComponent: FC = (): ReactElement => {
   );
 };
 
-export const SiteFooter: FC = observer(SiteFooterComponent);
+export const SiteFooter: React.FC = observer(SiteFooterComponent);

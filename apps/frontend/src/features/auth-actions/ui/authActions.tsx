@@ -1,25 +1,23 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link } from "react-router";
 
 import { Avatar, Box, Button, Stack } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser } from "@/entities/auth";
 
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 
-const AuthActionsComponent: FC = (): ReactElement | null => {
+const AuthActionsComponent: React.FC = () => {
   const { t } = useTranslation();
-  const store = useAuthStore();
+  const { user, isInitialized } = useAuthUser();
 
-  if (!store.isInitialized) {
+  if (!isInitialized) {
     return null;
   }
 
-  if (store.user) {
-    const { login } = store.user;
+  if (user) {
+    const { login } = user;
 
     return (
       <Button
@@ -90,4 +88,4 @@ const AuthActionsComponent: FC = (): ReactElement | null => {
   );
 };
 
-export const AuthActions: FC = observer(AuthActionsComponent);
+export const AuthActions: React.FC = AuthActionsComponent;

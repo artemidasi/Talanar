@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, Card, CardContent, Typography } from "@mui/material";
 
@@ -6,7 +6,7 @@ import { useTranslation } from "@/shared/i18n";
 
 import { SESSION_FORMATS } from "../../model/about.constants";
 
-export const FormatsSection: FC = (): ReactElement => {
+export const FormatsSection: React.FC = () => {
   const { t } = useTranslation();
 
   return (

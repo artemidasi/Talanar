@@ -1,11 +1,11 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, Container } from "@mui/material";
 
 import { observer } from "mobx-react-lite";
 
 import { hasAudienceFeature, useAudience } from "@/entities/audience";
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser } from "@/entities/auth";
 
 import { AboutMasterSection } from "./sections/aboutMasterSection";
 import { AboutProjectSection } from "./sections/aboutProjectSection";
@@ -16,14 +16,14 @@ import { LegalAudienceSection } from "./sections/legalAudienceSection";
 import { QuickNavSection } from "./sections/quickNavSection";
 import { SessionStartSection } from "./sections/sessionStartSection";
 
-const AboutPageComponent: FC = (): ReactElement => {
+const AboutPageComponent: React.FC = () => {
   const { audience } = useAudience();
-  const authStore = useAuthStore();
+  const { user } = useAuthUser();
   const showIndividualContent = hasAudienceFeature(
     audience,
     "individualContent",
   );
-  const isAuthenticated = Boolean(authStore.user);
+  const isAuthenticated = Boolean(user);
 
   return (
     <Box component="main" sx={{ py: { xs: 4, md: 7 } }}>
@@ -50,4 +50,4 @@ const AboutPageComponent: FC = (): ReactElement => {
   );
 };
 
-export const AboutPage: FC = observer(AboutPageComponent);
+export const AboutPage: React.FC = observer(AboutPageComponent);

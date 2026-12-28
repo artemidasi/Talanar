@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, SvgIcon, Typography } from "@mui/material";
 
@@ -7,7 +7,7 @@ import { BORDER_COLORS, RADII } from "@/shared/theme";
 
 import { SOCIAL_LINKS } from "../model/socialLinks.constants";
 
-export const SocialLinks: FC = (): ReactElement => {
+export const SocialLinks: React.FC = () => {
   const { t } = useTranslation();
 
   return (

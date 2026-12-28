@@ -1,21 +1,29 @@
 import { MemoryRouter } from "react-router";
 
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+
+import { renderWithQuery } from "@/app/testing/renderWithQuery";
 
 import { audienceStore } from "@/entities/audience";
-import { authStore } from "@/entities/auth";
+import type { AuthUser } from "@/entities/auth";
 
 import { AboutPage } from "./aboutPage";
 
+const authorizedUser: AuthUser = {
+  id: "user-1",
+  login: "master",
+  email: "master@example.com",
+  createdAt: new Date().toISOString(),
+};
+
 afterEach(() => {
   audienceStore.setAudience("individual");
-  authStore.user = null;
 });
 
 describe("AboutPage", () => {
   it("hides the master section from guests", () => {
-    render(
+    renderWithQuery(
       <MemoryRouter>
         <AboutPage />
       </MemoryRouter>,
@@ -30,17 +38,11 @@ describe("AboutPage", () => {
   });
 
   it("renders the master section for an authorized user", () => {
-    authStore.user = {
-      id: "user-1",
-      login: "master",
-      email: "master@example.com",
-      createdAt: new Date().toISOString(),
-    };
-
-    render(
+    renderWithQuery(
       <MemoryRouter>
         <AboutPage />
       </MemoryRouter>,
+      { user: authorizedUser },
     );
 
     expect(
@@ -51,7 +53,7 @@ describe("AboutPage", () => {
   it("switches to the legal audience placeholder and back", () => {
     audienceStore.setAudience("legal");
 
-    render(
+    renderWithQuery(
       <MemoryRouter>
         <AboutPage />
       </MemoryRouter>,

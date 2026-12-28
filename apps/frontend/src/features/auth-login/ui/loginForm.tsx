@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link } from "react-router";
 
@@ -11,14 +11,13 @@ import {
   Typography,
 } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
   AUTH_ERROR_MESSAGES,
+  getAuthErrorCode,
   getAuthValidationMessageKey,
-  useAuthStore,
+  useLogin,
 } from "@/entities/auth";
 
 import { ROUTES } from "@/shared/config";
@@ -29,9 +28,12 @@ import { INITIAL_LOGIN_FORM_VALUES } from "./loginForm.constants";
 import type { LoginFormValues } from "./loginForm.types";
 import { loginFormSchema } from "./loginForm.utils";
 
-const LoginFormComponent: FC = (): ReactElement => {
+const LoginFormComponent: React.FC = () => {
   const { t } = useTranslation();
-  const store = useAuthStore();
+  const loginMutation = useLogin();
+  const authError = loginMutation.error
+    ? getAuthErrorCode(loginMutation.error)
+    : null;
   const {
     control,
     handleSubmit,
@@ -41,8 +43,8 @@ const LoginFormComponent: FC = (): ReactElement => {
     resolver: zodResolver(loginFormSchema),
   });
 
-  const submitForm = handleSubmit(async (values): Promise<void> => {
-    await store.login(values);
+  const submitForm = handleSubmit((values): void => {
+    loginMutation.mutate(values);
   });
 
   return (
@@ -50,7 +52,7 @@ const LoginFormComponent: FC = (): ReactElement => {
       component="form"
       noValidate
       onSubmit={(event) => {
-        store.clearError();
+        loginMutation.reset();
         void submitForm(event);
       }}
       sx={{
@@ -63,9 +65,9 @@ const LoginFormComponent: FC = (): ReactElement => {
         gap: 2,
       }}
     >
-      {store.error && (
+      {authError && (
         <Alert severity="error" variant="outlined">
-          {t(AUTH_ERROR_MESSAGES[store.error])}
+          {t(AUTH_ERROR_MESSAGES[authError])}
         </Alert>
       )}
 
@@ -117,7 +119,7 @@ const LoginFormComponent: FC = (): ReactElement => {
           type="submit"
           variant="contained"
           size="large"
-          disabled={store.isLoading}
+          disabled={loginMutation.isPending}
         >
           {t("auth.login.submit")}
         </Button>
@@ -137,4 +139,4 @@ const LoginFormComponent: FC = (): ReactElement => {
   );
 };
 
-export const LoginForm: FC = observer(LoginFormComponent);
+export const LoginForm: React.FC = LoginFormComponent;

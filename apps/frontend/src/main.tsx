@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import * as React from "react";
 import { createRoot } from "react-dom/client";
 
 import "@fontsource-variable/lora/index.css";
@@ -14,7 +14,7 @@ if (!container) {
 }
 
 createRoot(container).render(
-  <StrictMode>
+  <React.StrictMode>
     <App />
-  </StrictMode>,
+  </React.StrictMode>,
 );

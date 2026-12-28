@@ -1,6 +1,6 @@
 {
   "name": "@talanar/frontend",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,6 +21,7 @@
     "@hookform/resolvers": "^7.0.22",
     "@mui/material": "^9.6.0",
     "@talanar/contracts": "*",
+    "@tanstack/react-query": "^5.108.10",
     "axios": "^1.23.0",
     "i18next": "^27.2.15",
     "mobx": "^7.1.8",

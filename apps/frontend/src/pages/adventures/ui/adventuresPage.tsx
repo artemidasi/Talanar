@@ -1,5 +1,4 @@
-import type { FC, ReactElement } from "react";
-import { useState } from "react";
+import * as React from "react";
 
 import {
   Box,
@@ -20,10 +19,10 @@ import {
 } from "../model/adventures.constants";
 import type { AdventureStatusFilter } from "../model/adventures.types";
 
-export const AdventuresPage: FC = (): ReactElement => {
+export const AdventuresPage: React.FC = () => {
   const { t } = useTranslation();
   const [statusFilter, setStatusFilter] =
-    useState<AdventureStatusFilter>("all");
+    React.useState<AdventureStatusFilter>("all");
   const visibleAdventures =
     statusFilter === "all"
       ? PUBLIC_ADVENTURES

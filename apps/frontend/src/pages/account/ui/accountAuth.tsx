@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { useSearchParams } from "react-router";
 
 import {
@@ -15,7 +15,7 @@ import { useTranslation } from "@/shared/i18n";
 
 import type { AccountAuthMode } from "../model/account.types";
 
-export const AccountAuth: FC = (): ReactElement => {
+export const AccountAuth: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const mode: AccountAuthMode =

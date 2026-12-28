@@ -1,20 +1,18 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, Button, Typography } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser, useLogout } from "@/entities/auth";
 
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import { ACCOUNT_SECTION_IDS } from "../../model/account.constants";
 
-const AccountSettingsSectionComponent: FC = (): ReactElement | null => {
+const AccountSettingsSectionComponent: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const store = useAuthStore();
-  const user = store.user;
+  const { user } = useAuthUser();
+  const logoutMutation = useLogout();
   const titleId = `account-${ACCOUNT_SECTION_IDS.settings}-title`;
 
   if (!user) {
@@ -76,9 +74,9 @@ const AccountSettingsSectionComponent: FC = (): ReactElement | null => {
         <Button
           variant="outlined"
           color="secondary"
-          disabled={store.isLoading}
+          disabled={logoutMutation.isPending}
           onClick={() => {
-            void store.logout();
+            logoutMutation.mutate();
           }}
         >
           {t("account.settings.logout")}
@@ -88,6 +86,4 @@ const AccountSettingsSectionComponent: FC = (): ReactElement | null => {
   );
 };
 
-export const AccountSettingsSection: FC = observer(
-  AccountSettingsSectionComponent,
-);
+export const AccountSettingsSection: React.FC = AccountSettingsSectionComponent;

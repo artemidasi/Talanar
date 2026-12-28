@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link } from "react-router";
 
 import { Box, Button, Typography } from "@mui/material";
@@ -9,7 +9,7 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 
 import { ACCOUNT_SECTION_IDS } from "../../model/account.constants";
 
-export const MyGamesSection: FC = (): ReactElement => {
+export const MyGamesSection: React.FC = () => {
   const { t } = useTranslation();
   const titleId = `account-${ACCOUNT_SECTION_IDS.games}-title`;
 

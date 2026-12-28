@@ -1,3 +1,5 @@
+import { storageService } from "@/shared/storage";
+
 import {
   AUDIENCE_STORAGE_KEY,
   AUDIENCE_VALUES,
@@ -5,36 +7,25 @@ import {
 } from "./audience.constants";
 import type { Audience } from "./audience.types";
 
-export function isAudience(value: unknown): value is Audience {
+export const isAudience = (value: unknown): value is Audience => {
   return (
     typeof value === "string" &&
     (AUDIENCE_VALUES as readonly string[]).includes(value)
   );
-}
+};
 
-export function readStoredAudience(): Audience {
-  if (typeof window === "undefined") {
-    return DEFAULT_AUDIENCE;
-  }
+export const readStoredAudience = (): Audience => {
+  const stored = storageService.readString(AUDIENCE_STORAGE_KEY);
 
-  try {
-    const stored = window.localStorage.getItem(AUDIENCE_STORAGE_KEY);
-    return isAudience(stored) ? stored : DEFAULT_AUDIENCE;
-  } catch {
-    return DEFAULT_AUDIENCE;
-  }
-}
+  return isAudience(stored) ? stored : DEFAULT_AUDIENCE;
+};
 
-export function persistAudience(audience: Audience): void {
-  try {
-    window.localStorage.setItem(AUDIENCE_STORAGE_KEY, audience);
-  } catch {
-    // The audience still switches for the current session.
-  }
-}
+export const persistAudience = (audience: Audience): void => {
+  storageService.writeString(AUDIENCE_STORAGE_KEY, audience);
+};
 
-export function applyDocumentAudience(audience: Audience): void {
+export const applyDocumentAudience = (audience: Audience): void => {
   if (typeof document !== "undefined") {
     document.documentElement.dataset.audience = audience;
   }
-}
+};

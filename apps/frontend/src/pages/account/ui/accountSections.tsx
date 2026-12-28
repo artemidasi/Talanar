@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type * as React from "react";
 
 import type { AudienceFeature } from "@/entities/audience";
 
@@ -12,7 +12,7 @@ export type AccountSectionConfig = {
   id: AccountSectionId;
   labelKey: string;
   feature?: AudienceFeature;
-  component: ComponentType;
+  component: React.ComponentType;
 };
 
 // To add a section, add its id to AccountSectionId and one entry here.

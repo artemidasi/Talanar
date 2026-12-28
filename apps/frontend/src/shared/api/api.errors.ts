@@ -25,7 +25,7 @@ export class ApiError extends Error {
   }
 }
 
-function isApiErrorPayload(value: unknown): value is ApiErrorPayload {
+const isApiErrorPayload = (value: unknown): value is ApiErrorPayload => {
   if (typeof value !== "object" || value === null) {
     return false;
   }
@@ -39,9 +39,9 @@ function isApiErrorPayload(value: unknown): value is ApiErrorPayload {
       (Array.isArray(payload.errors) &&
         payload.errors.every((item) => typeof item === "string")))
   );
-}
+};
 
-function getMessage(value: unknown): string | undefined {
+const getMessage = (value: unknown): string | undefined => {
   if (typeof value !== "object" || value === null) {
     return undefined;
   }
@@ -49,10 +49,10 @@ function getMessage(value: unknown): string | undefined {
   const message = (value as Record<string, unknown>).message;
 
   return typeof message === "string" ? message : undefined;
-}
+};
 
 /** Переводит ошибку axios в `ApiError`: единый формат для всех запросов. */
-export function toApiError(error: unknown): ApiError {
+export const toApiError = (error: unknown): ApiError => {
   if (error instanceof ApiError) {
     return error;
   }
@@ -78,4 +78,4 @@ export function toApiError(error: unknown): ApiError {
     payload?.message ?? getMessage(data) ?? (statusText || error.message),
     payload?.errors,
   );
-}
+};

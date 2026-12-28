@@ -13,7 +13,7 @@ apps/
       widgets/         составные блоки страниц (site-header, site-footer)
       features/        пользовательские сценарии (вход, регистрация, формы мастера и игрока)
       entities/        бизнес-сущности (auth, audience, character, session)
-      shared/          переиспользуемый код (api, config, i18n, lib, theme, ui)
+      shared/          переиспользуемый код (api, config, i18n, lib, query, storage, theme, ui)
     .storybook/        конфигурация Storybook
   backend/             NestJS (ESM)
     src/               app.module, контроллер и сервис
@@ -24,10 +24,7 @@ packages/
   contracts/           общий контракт API: типы, схемы, константы, коды ошибок
 docs/
   contracts.md         общий контракт и валидация
-  database.md          курс «Подключение базы данных»
-  email.md             курс «Почта пользователя»
-  prisma-schema.md     справочник по schema.prisma и запросам
-  talanar-database-course.pdf  курс в PDF
+  database.md          база данных: Docker, схема, миграции, деплой
 ```
 
 Слои `entities`, `features` и `widgets` уже используются: вход и регистрация, формы мастера и игрока, навигация и футер.
@@ -118,7 +115,7 @@ BREAKING CHANGE: старые сессии больше не поддержив�
 
 ## База данных
 
-Пользователи и сессии хранятся в PostgreSQL. Локально база работает в Docker, на проде — Neon (Vercel Marketplace). Подробный курс со всеми шагами, примерами и проверками лежит в [docs/database.md](docs/database.md), а также в PDF: [docs/talanar-database-course.pdf](docs/talanar-database-course.pdf). Справочник по схемам и запросам Prisma — [docs/prisma-schema.md](docs/prisma-schema.md). Как добавить почту пользователю (миграции expand/contract, backend, frontend, тесты) — [docs/email.md](docs/email.md).
+Пользователи и сессии хранятся в PostgreSQL. Локально база работает в Docker, на проде — Neon (Vercel Marketplace). Схема, миграции, работа backend с базой, деплой и проверка описаны в [docs/database.md](docs/database.md).
 
 Коротко:
 
@@ -157,4 +154,4 @@ npm run dev                                             # backend (3000) и fron
 
 ## Стек
 
-React 19, React Router 8, MobX 7, TypeScript 6, Vite 8, NestJS 12, Storybook 11, Jest 30, oxlint.
+React 19, React Router 8, MobX 7, TanStack Query 5, TypeScript 6, Vite 8, NestJS 12, Storybook 11, Jest 30, oxlint.

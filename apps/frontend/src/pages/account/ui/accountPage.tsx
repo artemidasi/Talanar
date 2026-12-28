@@ -1,20 +1,17 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, CircularProgress, Container, Typography } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser } from "@/entities/auth";
 
 import { useTranslation } from "@/shared/i18n";
 
 import { AccountAuth } from "./accountAuth";
 import { AccountCabinet } from "./accountCabinet";
 
-const AccountPageComponent: FC = (): ReactElement => {
+const AccountPageComponent: React.FC = () => {
   const { t } = useTranslation();
-  const authStore = useAuthStore();
-  const user = authStore.user;
+  const { user, isInitialized } = useAuthUser();
 
   return (
     <Box component="main" sx={{ py: { xs: 4, md: 7 } }}>
@@ -30,7 +27,7 @@ const AccountPageComponent: FC = (): ReactElement => {
           </Typography>
         </Box>
 
-        {!authStore.isInitialized ? (
+        {!isInitialized ? (
           <Box sx={{ minHeight: 200, display: "grid", placeItems: "center" }}>
             <CircularProgress color="primary" />
           </Box>
@@ -44,4 +41,4 @@ const AccountPageComponent: FC = (): ReactElement => {
   );
 };
 
-export const AccountPage: FC = observer(AccountPageComponent);
+export const AccountPage: React.FC = AccountPageComponent;

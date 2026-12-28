@@ -8,17 +8,20 @@ import {
 const PASSWORD_KEY_LENGTH = 64;
 const PASSWORD_SALT_LENGTH = 16;
 
-export function normalizeLogin(login: string): string {
+export const normalizeLogin = (login: string): string => {
   return login.trim().toLowerCase();
-}
+};
 
-export function hashPassword(password: string): string {
+export const hashPassword = (password: string): string => {
   const salt = randomBytes(PASSWORD_SALT_LENGTH).toString("hex");
   const derivedKey = scryptSync(password, salt, PASSWORD_KEY_LENGTH);
   return `${salt}:${derivedKey.toString("hex")}`;
-}
+};
 
-export function verifyPassword(password: string, storedHash: string): boolean {
+export const verifyPassword = (
+  password: string,
+  storedHash: string,
+): boolean => {
   const [salt, hash] = storedHash.split(":");
 
   if (!salt || !hash) {
@@ -33,15 +36,15 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 
   const derivedKey = scryptSync(password, salt, storedKey.length);
   return timingSafeEqual(storedKey, derivedKey);
-}
+};
 
-export function hashSessionId(sessionId: string): string {
+export const hashSessionId = (sessionId: string): string => {
   return createHash("sha256").update(sessionId).digest("hex");
-}
+};
 
-export function parseCookieHeader(
+export const parseCookieHeader = (
   header: string | undefined,
-): Record<string, string> {
+): Record<string, string> => {
   if (!header) {
     return {};
   }
@@ -68,8 +71,8 @@ export function parseCookieHeader(
 
     return cookies;
   }, {});
-}
+};
 
-export function normalizeEmail(email: string): string {
+export const normalizeEmail = (email: string): string => {
   return email.trim().toLowerCase();
-}
+};

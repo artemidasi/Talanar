@@ -6,7 +6,7 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module.js";
 import { flattenValidationErrors } from "./common/validation.utils.js";
 
-async function bootstrap() {
+const bootstrap = async () => {
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix("api");
@@ -42,6 +42,6 @@ async function bootstrap() {
   await app.listen(port);
 
   console.log(`Backend is running on http://localhost:${port}/api`);
-}
+};
 
 void bootstrap();

@@ -1,6 +1,8 @@
 import type { ValidationError } from "class-validator";
 
-export function flattenValidationErrors(errors: ValidationError[]): string[] {
+export const flattenValidationErrors = (
+  errors: ValidationError[],
+): string[] => {
   return errors.flatMap((error) => {
     const ownMessages = error.constraints
       ? Object.values(error.constraints)
@@ -11,4 +13,4 @@ export function flattenValidationErrors(errors: ValidationError[]): string[] {
 
     return [...ownMessages, ...childMessages];
   });
-}
+};

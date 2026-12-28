@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link, useLocation } from "react-router";
 
 import { Button, Stack } from "@mui/material";
@@ -6,21 +6,21 @@ import { Button, Stack } from "@mui/material";
 import { observer } from "mobx-react-lite";
 
 import { hasAudienceFeature, useAudience } from "@/entities/audience";
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser } from "@/entities/auth";
 
 import { useTranslation } from "@/shared/i18n";
 
 import { MAIN_NAV } from "../model/nav.constants";
 
-const SiteNavComponent: FC = (): ReactElement | null => {
+const SiteNavComponent: React.FC = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { audience } = useAudience();
-  const authStore = useAuthStore();
+  const { user } = useAuthUser();
   const visibleItems = MAIN_NAV.filter(
     (item) =>
       (!item.feature || hasAudienceFeature(audience, item.feature)) &&
-      (!item.requiresAuth || Boolean(authStore.user)),
+      (!item.requiresAuth || Boolean(user)),
   );
 
   if (visibleItems.length === 0) {
@@ -63,4 +63,4 @@ const SiteNavComponent: FC = (): ReactElement | null => {
   );
 };
 
-export const SiteNav: FC = observer(SiteNavComponent);
+export const SiteNav: React.FC = observer(SiteNavComponent);

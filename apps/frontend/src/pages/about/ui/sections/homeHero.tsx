@@ -1,19 +1,17 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link } from "react-router";
 
 import { Box, Button, Chip, Stack, Typography } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser } from "@/entities/auth";
 
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { BACKGROUNDS, BORDER_COLORS, RADII } from "@/shared/theme";
 
-const HomeHeroComponent: FC = (): ReactElement => {
+const HomeHeroComponent: React.FC = () => {
   const { t } = useTranslation();
-  const authStore = useAuthStore();
+  const { user } = useAuthUser();
 
   return (
     <Box
@@ -44,7 +42,7 @@ const HomeHeroComponent: FC = (): ReactElement => {
         >
           {t("home.hero.lead")}
         </Typography>
-        {authStore.user && (
+        {user && (
           <Stack
             direction="row"
             spacing={2}
@@ -116,4 +114,4 @@ const HomeHeroComponent: FC = (): ReactElement => {
   );
 };
 
-export const HomeHero: FC = observer(HomeHeroComponent);
+export const HomeHero: React.FC = HomeHeroComponent;

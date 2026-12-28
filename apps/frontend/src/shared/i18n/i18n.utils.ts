@@ -1,3 +1,5 @@
+import { storageService } from "@/shared/storage";
+
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_STORAGE_KEY,
@@ -5,27 +7,23 @@ import {
 } from "./i18n.constants";
 import type { SupportedLanguage } from "./i18n.types";
 
-export function isSupportedLanguage(
+export const isSupportedLanguage = (
   value: unknown,
-): value is SupportedLanguage {
+): value is SupportedLanguage => {
   return (
     typeof value === "string" &&
     (SUPPORTED_LANGUAGES as readonly string[]).includes(value)
   );
-}
+};
 
-export function detectLanguage(): SupportedLanguage {
+export const detectLanguage = (): SupportedLanguage => {
   if (typeof window === "undefined") {
     return DEFAULT_LANGUAGE;
   }
 
-  try {
-    const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (isSupportedLanguage(stored)) {
-      return stored;
-    }
-  } catch {
-    // Storage can be unavailable in privacy mode; browser language still works.
+  const stored = storageService.readString(LANGUAGE_STORAGE_KEY);
+  if (isSupportedLanguage(stored)) {
+    return stored;
   }
 
   const browserLanguages =
@@ -41,10 +39,10 @@ export function detectLanguage(): SupportedLanguage {
   }
 
   return DEFAULT_LANGUAGE;
-}
+};
 
-export function applyDocumentLanguage(language: SupportedLanguage): void {
+export const applyDocumentLanguage = (language: SupportedLanguage): void => {
   if (typeof document !== "undefined") {
     document.documentElement.lang = language;
   }
-}
+};

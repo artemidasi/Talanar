@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, Button, Typography } from "@mui/material";
 
@@ -6,7 +6,7 @@ import { audienceStore } from "@/entities/audience";
 
 import { useTranslation } from "@/shared/i18n";
 
-export const LegalAudienceSection: FC = (): ReactElement => {
+export const LegalAudienceSection: React.FC = () => {
   const { t } = useTranslation();
 
   return (

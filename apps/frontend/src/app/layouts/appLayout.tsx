@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Outlet } from "react-router";
 
 import { Box } from "@mui/material";
@@ -8,7 +8,7 @@ import { SiteHeader } from "@/widgets/site-header";
 
 import { useScrollToHash } from "@/shared/lib";
 
-export const AppLayout: FC = (): ReactElement => {
+export const AppLayout: React.FC = () => {
   useScrollToHash();
 
   return (

@@ -17,7 +17,7 @@ type SessionRow = {
   createdAt: Date;
 };
 
-export function createFakePrisma() {
+export const createFakePrisma = () => {
   const users = new Map<string, UserRow>();
   const sessions = new Map<string, SessionRow>();
 
@@ -115,4 +115,4 @@ export function createFakePrisma() {
       },
     },
   };
-}
+};

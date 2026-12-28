@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link } from "react-router";
 
 import { Box, Button, Stack, Typography } from "@mui/material";
@@ -7,7 +7,7 @@ import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { BACKGROUNDS, BORDER_COLORS, RADII } from "@/shared/theme";
 
-export const CtaSection: FC = (): ReactElement => {
+export const CtaSection: React.FC = () => {
   const { t } = useTranslation();
 
   return (

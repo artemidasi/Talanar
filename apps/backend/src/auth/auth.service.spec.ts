@@ -11,11 +11,11 @@ import {
 } from "./auth.constants.js";
 import { AuthService } from "./auth.service.js";
 
-function createAuthService() {
+const createAuthService = () => {
   const prisma = createFakePrisma();
   const authService = new AuthService(prisma as unknown as PrismaService);
   return { authService, prisma };
-}
+};
 
 describe("AuthService", () => {
   it("logs in the seeded demo user", async () => {

@@ -2,6 +2,8 @@ import { initReactI18next } from "react-i18next";
 
 import i18n, { changeLanguage, init, use } from "i18next";
 
+import { storageService } from "@/shared/storage";
+
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_STORAGE_KEY,
@@ -44,15 +46,11 @@ i18n.on("languageChanged", (language) => {
 
   applyDocumentLanguage(language);
 
-  try {
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-  } catch {
-    // The language still changes for the current session.
-  }
+  storageService.writeString(LANGUAGE_STORAGE_KEY, language);
 });
 
-export function setLanguage(language: SupportedLanguage): void {
+export const setLanguage = (language: SupportedLanguage): void => {
   void changeLanguage(language);
-}
+};
 
 export { i18n };

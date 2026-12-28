@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link } from "react-router";
 
 import { AppBar, Box, Container, Stack, Toolbar } from "@mui/material";
@@ -13,7 +13,7 @@ import { LAYOUT, TRANSITIONS } from "@/shared/theme";
 
 import { SiteNav } from "./siteNav";
 
-export const SiteHeader: FC = (): ReactElement => {
+export const SiteHeader: React.FC = () => {
   const { t } = useTranslation();
 
   return (

@@ -1,4 +1,5 @@
 import { createId } from "@/shared/lib";
+import { storageService } from "@/shared/storage";
 
 import {
   CHARACTER_CLASSES,
@@ -12,17 +13,17 @@ import type {
   PlayerCharacterFormValues,
 } from "./character.types";
 
-export function isCharacterRace(value: unknown): value is CharacterRace {
+export const isCharacterRace = (value: unknown): value is CharacterRace => {
   return CHARACTER_RACES.some((race) => race === value);
-}
+};
 
-export function isCharacterClass(value: unknown): value is CharacterClass {
+export const isCharacterClass = (value: unknown): value is CharacterClass => {
   return CHARACTER_CLASSES.some((characterClass) => characterClass === value);
-}
+};
 
-export function createPlayerCharacter(
+export const createPlayerCharacter = (
   values: PlayerCharacterFormValues,
-): PlayerCharacterDraft {
+): PlayerCharacterDraft => {
   return {
     id: createId("character"),
     name: values.name.trim(),
@@ -31,33 +32,14 @@ export function createPlayerCharacter(
     backstory: values.backstory.trim(),
     createdAt: new Date().toISOString(),
   };
-}
+};
 
-export function readStoredCharacters(): PlayerCharacterDraft[] {
-  if (typeof window === "undefined") {
-    return [];
-  }
+export const readStoredCharacters = (): PlayerCharacterDraft[] => {
+  const parsed = storageService.readJson<unknown>(CHARACTER_STORAGE_KEY, null);
 
-  try {
-    const raw = window.localStorage.getItem(CHARACTER_STORAGE_KEY);
-    if (!raw) {
-      return [];
-    }
+  return Array.isArray(parsed) ? (parsed as PlayerCharacterDraft[]) : [];
+};
 
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as PlayerCharacterDraft[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function persistCharacters(characters: PlayerCharacterDraft[]): void {
-  try {
-    window.localStorage.setItem(
-      CHARACTER_STORAGE_KEY,
-      JSON.stringify(characters),
-    );
-  } catch {
-    // Characters stay available for the current session if storage is unavailable.
-  }
-}
+export const persistCharacters = (characters: PlayerCharacterDraft[]): void => {
+  storageService.writeJson(CHARACTER_STORAGE_KEY, characters);
+};

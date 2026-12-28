@@ -1,4 +1,4 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 
 import { Box, Card, CardContent, Typography } from "@mui/material";
 
@@ -6,7 +6,7 @@ import { useTranslation } from "@/shared/i18n";
 
 import { MASTER_POINTS } from "../../model/about.constants";
 
-export const AboutMasterSection: FC = (): ReactElement => {
+export const AboutMasterSection: React.FC = () => {
   const { t } = useTranslation();
 
   return (

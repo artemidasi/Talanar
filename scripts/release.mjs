@@ -12,12 +12,12 @@ if (!RELEASE_TYPES.includes(releaseType)) {
   process.exit(1);
 }
 
-function fail(message) {
+const fail = (message) => {
   console.error(message);
   process.exit(1);
-}
+};
 
-function run(command, args, options = {}) {
+const run = (command, args, options = {}) => {
   const result = spawnSync(command, args, {
     stdio: "inherit",
     ...options,
@@ -26,7 +26,7 @@ function run(command, args, options = {}) {
   if (result.status !== 0) {
     fail(`Command failed: ${command} ${args.join(" ")}`);
   }
-}
+};
 
 const branch = execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
   encoding: "utf8",

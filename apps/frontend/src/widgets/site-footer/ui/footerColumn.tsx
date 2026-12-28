@@ -1,24 +1,20 @@
-import type { FC, ReactElement } from "react";
+import type * as React from "react";
 import { Link } from "react-router";
 
 import { Box, Link as MuiLink, Stack, Typography } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
-import { useAuthStore } from "@/entities/auth";
+import { useAuthUser } from "@/entities/auth";
 
 import { useTranslation } from "@/shared/i18n";
 
 import type { FooterColumnProps } from "./footerColumn.types";
 
-const FooterColumnComponent: FC<FooterColumnProps> = ({
-  group,
-}): ReactElement | null => {
+const FooterColumnComponent: React.FC<FooterColumnProps> = ({ group }) => {
   const { t } = useTranslation();
-  const authStore = useAuthStore();
+  const { user } = useAuthUser();
   const title = t(group.titleKey);
   const visibleLinks = group.links.filter(
-    (link) => !link.requiresAuth || Boolean(authStore.user),
+    (link) => !link.requiresAuth || Boolean(user),
   );
 
   if (visibleLinks.length === 0) {
@@ -65,6 +61,4 @@ const FooterColumnComponent: FC<FooterColumnProps> = ({
   );
 };
 
-export const FooterColumn: FC<FooterColumnProps> = observer(
-  FooterColumnComponent,
-);
+export const FooterColumn: React.FC<FooterColumnProps> = FooterColumnComponent;

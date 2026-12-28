@@ -1,26 +1,29 @@
 import { MemoryRouter } from "react-router";
 
 import { afterEach, describe, expect, it } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+
+import { renderWithQuery } from "@/app/testing/renderWithQuery";
 
 import { audienceStore } from "@/entities/audience";
-import { authStore } from "@/entities/auth";
+import type { AuthUser } from "@/entities/auth";
 
 import { AccountPage } from "./accountPage";
 
+const authorizedUser: AuthUser = {
+  id: "user-1",
+  login: "master",
+  email: "master@example.com",
+  createdAt: new Date().toISOString(),
+};
+
 afterEach(() => {
   audienceStore.setAudience("individual");
-  authStore.user = null;
-  authStore.isInitialized = false;
-  authStore.isLoading = false;
-  authStore.error = null;
 });
 
 describe("AccountPage", () => {
   it("shows login form for a guest and switches to registration", async () => {
-    authStore.isInitialized = true;
-
-    render(
+    renderWithQuery(
       <MemoryRouter initialEntries={["/account"]}>
         <AccountPage />
       </MemoryRouter>,
@@ -41,18 +44,11 @@ describe("AccountPage", () => {
   });
 
   it("opens account settings by default for an authorized user", () => {
-    authStore.isInitialized = true;
-    authStore.user = {
-      id: "user-1",
-      login: "master",
-      email: "master@example.com",
-      createdAt: new Date().toISOString(),
-    };
-
-    render(
+    renderWithQuery(
       <MemoryRouter initialEntries={["/account"]}>
         <AccountPage />
       </MemoryRouter>,
+      { user: authorizedUser },
     );
 
     expect(
@@ -63,18 +59,11 @@ describe("AccountPage", () => {
   });
 
   it("switches between my adventures and my games sections", () => {
-    authStore.isInitialized = true;
-    authStore.user = {
-      id: "user-1",
-      login: "master",
-      email: "master@example.com",
-      createdAt: new Date().toISOString(),
-    };
-
-    render(
+    renderWithQuery(
       <MemoryRouter initialEntries={["/account"]}>
         <AccountPage />
       </MemoryRouter>,
+      { user: authorizedUser },
     );
 
     fireEvent.click(screen.getByRole("link", { name: "Мои приключения" }));
@@ -106,18 +95,11 @@ describe("AccountPage", () => {
   });
 
   it("opens my adventures from a hash link for an authorized user", () => {
-    authStore.isInitialized = true;
-    authStore.user = {
-      id: "user-1",
-      login: "master",
-      email: "master@example.com",
-      createdAt: new Date().toISOString(),
-    };
-
-    render(
+    renderWithQuery(
       <MemoryRouter initialEntries={["/account#my-adventures"]}>
         <AccountPage />
       </MemoryRouter>,
+      { user: authorizedUser },
     );
 
     expect(
