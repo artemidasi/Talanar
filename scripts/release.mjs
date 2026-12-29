@@ -3,14 +3,7 @@ import { existsSync } from "node:fs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-const RELEASE_TYPES = ["patch", "minor", "major"];
 const BRANCH = "production";
-const releaseType = process.argv[2];
-
-if (!RELEASE_TYPES.includes(releaseType)) {
-  console.error("Usage: npm run release:<patch|minor|major>");
-  process.exit(1);
-}
 
 const fail = (message) => {
   console.error(message);
@@ -69,12 +62,7 @@ if (!existsSync(semanticReleasePath)) {
   fail("semantic-release is not installed. Run npm install first.");
 }
 
-run(process.execPath, [semanticReleasePath, "--no-ci"], {
-  env: {
-    ...process.env,
-    RELEASE_TYPE: releaseType,
-  },
-});
+run(process.execPath, [semanticReleasePath, "--no-ci"]);
 
 run("git", ["fetch", "origin"]);
 run("git", ["switch", "develop"]);

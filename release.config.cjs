@@ -20,7 +20,6 @@ const plugins = [
   [
     "@semantic-release/exec",
     {
-      analyzeCommitsCmd: "node scripts/semantic-release/release-type.mjs",
       prepareCmd: "node scripts/bump-version.mjs ${nextRelease.version}",
     },
   ],
