@@ -8,7 +8,7 @@ import { renderWithQuery } from "@/app/testing/renderWithQuery";
 import { audienceStore } from "@/entities/audience";
 import type { AuthUser } from "@/entities/auth";
 
-import { AboutPage } from "./aboutPage";
+import { AboutPage } from "..";
 
 const authorizedUser: AuthUser = {
   id: "user-1",

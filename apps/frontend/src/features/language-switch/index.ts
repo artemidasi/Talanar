@@ -1,1 +1,1 @@
-export { LanguageSwitcher } from "./ui/languageSwitcher";
+export { LanguageSwitcherComponent as LanguageSwitcher } from "./ui/languageSwitcher";

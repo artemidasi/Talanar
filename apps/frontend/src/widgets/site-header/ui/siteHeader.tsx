@@ -11,9 +11,9 @@ import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { LAYOUT, TRANSITIONS } from "@/shared/theme";
 
-import { SiteNav } from "./siteNav";
+import { SiteNavComponent } from "./siteNav";
 
-export const SiteHeader: React.FC = () => {
+export const SiteHeaderComponent: React.FC = () => {
   const { t } = useTranslation();
 
   return (
@@ -27,7 +27,7 @@ export const SiteHeader: React.FC = () => {
             display: "flex",
             alignItems: "center",
             flexWrap: "wrap",
-            gap: 3,
+            gap: { xs: 1.5, md: 3 },
           }}
         >
           <Box
@@ -50,9 +50,11 @@ export const SiteHeader: React.FC = () => {
           >
             {t("common.brand")}
           </Box>
+
           <Box
             sx={{
               flex: 1,
+              flexBasis: { xs: "100%", md: "auto" },
               minWidth: 0,
               display: "flex",
               alignItems: "center",
@@ -61,15 +63,18 @@ export const SiteHeader: React.FC = () => {
               gap: 2,
             }}
           >
-            <SiteNav />
+            <SiteNavComponent />
+
             <Stack
               direction="row"
               spacing={1}
               useFlexGap
-              sx={{ flexWrap: "wrap", alignItems: "center" }}
+              sx={{ flexWrap: "wrap", alignItems: "center", maxWidth: "100%" }}
             >
               <AuthActions />
+
               <AudienceSwitcher />
+
               <LanguageSwitcher />
             </Stack>
           </Box>

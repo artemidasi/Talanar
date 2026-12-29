@@ -1,1 +1,1 @@
-export { SiteFooter } from "./ui/siteFooter";
+export { SiteFooterComponent as SiteFooter } from "./ui/siteFooter";

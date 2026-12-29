@@ -8,7 +8,7 @@ import { useAuthUser } from "@/entities/auth";
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 
-const AuthActionsComponent: React.FC = () => {
+export const AuthActionsComponent: React.FC = () => {
   const { t } = useTranslation();
   const { user, isInitialized } = useAuthUser();
 
@@ -46,6 +46,7 @@ const AuthActionsComponent: React.FC = () => {
         >
           {login.trim().charAt(0).toUpperCase()}
         </Avatar>
+
         <Box
           component="span"
           sx={{
@@ -76,6 +77,7 @@ const AuthActionsComponent: React.FC = () => {
       >
         {t("auth.actions.login")}
       </Button>
+
       <Button
         component={Link}
         to={`${ROUTES.account}?mode=register`}
@@ -87,5 +89,3 @@ const AuthActionsComponent: React.FC = () => {
     </Stack>
   );
 };
-
-export const AuthActions: React.FC = AuthActionsComponent;

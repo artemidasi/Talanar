@@ -9,9 +9,12 @@ import { useTranslation } from "@/shared/i18n";
 
 import type { FooterColumnProps } from "./footerColumn.types";
 
-const FooterColumnComponent: React.FC<FooterColumnProps> = ({ group }) => {
+export const FooterColumnComponent: React.FC<FooterColumnProps> = ({
+  group,
+}) => {
   const { t } = useTranslation();
   const { user } = useAuthUser();
+
   const title = t(group.titleKey);
   const visibleLinks = group.links.filter(
     (link) => !link.requiresAuth || Boolean(user),
@@ -27,10 +30,11 @@ const FooterColumnComponent: React.FC<FooterColumnProps> = ({ group }) => {
         variant="overline"
         component="h2"
         color="primary.light"
-        sx={{ display: "block", mb: 2 }}
+        sx={{ display: "block", mb: 1.5 }}
       >
         {title}
       </Typography>
+
       <Stack component="ul" spacing={1} sx={{ m: 0, p: 0, listStyle: "none" }}>
         {visibleLinks.map((link) => (
           <Box component="li" key={link.labelKey}>
@@ -60,5 +64,3 @@ const FooterColumnComponent: React.FC<FooterColumnProps> = ({ group }) => {
     </Box>
   );
 };
-
-export const FooterColumn: React.FC<FooterColumnProps> = FooterColumnComponent;

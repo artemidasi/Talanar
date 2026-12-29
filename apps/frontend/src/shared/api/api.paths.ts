@@ -1,4 +1,5 @@
 import { AUTH_ROUTES } from "@talanar/contracts/auth";
+import { SESSION_ROUTES } from "@talanar/contracts/sessions";
 
 /**
  * Пути запросов к серверу.
@@ -18,4 +19,13 @@ export const API_PATHS = {
 
   /** `GET`: текущий пользователь по сессии. Нужна сессия. */
   ME: AUTH_ROUTES.me,
+
+  /** `GET` / `POST`: список и создание игровых сессий мастера. Нужна сессия. */
+  SESSIONS: SESSION_ROUTES.list,
+
+  /** `GET`: публичный список игровых сессий. Публичный: сессия не нужна. */
+  PUBLIC_SESSIONS: SESSION_ROUTES.publicList,
+
+  /** `GET`: одна игровая сессия мастера по id. Нужна сессия. */
+  SESSION_DETAIL: SESSION_ROUTES.detail,
 } as const;

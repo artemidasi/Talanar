@@ -1,1 +1,1 @@
-export { LoginForm } from "./ui/loginForm";
+export { LoginFormComponent as LoginForm } from "./ui/loginForm";

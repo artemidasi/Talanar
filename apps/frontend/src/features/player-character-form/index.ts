@@ -1,1 +1,1 @@
-export { PlayerCharacterForm } from "./ui/playerCharacterForm";
+export { PlayerCharacterFormComponent as PlayerCharacterForm } from "./ui/playerCharacterForm";

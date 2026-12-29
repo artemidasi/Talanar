@@ -28,12 +28,9 @@ import { INITIAL_LOGIN_FORM_VALUES } from "./loginForm.constants";
 import type { LoginFormValues } from "./loginForm.types";
 import { loginFormSchema } from "./loginForm.utils";
 
-const LoginFormComponent: React.FC = () => {
+export const LoginFormComponent: React.FC = () => {
   const { t } = useTranslation();
   const loginMutation = useLogin();
-  const authError = loginMutation.error
-    ? getAuthErrorCode(loginMutation.error)
-    : null;
   const {
     control,
     handleSubmit,
@@ -42,6 +39,10 @@ const LoginFormComponent: React.FC = () => {
     defaultValues: INITIAL_LOGIN_FORM_VALUES,
     resolver: zodResolver(loginFormSchema),
   });
+
+  const authError = loginMutation.error
+    ? getAuthErrorCode(loginMutation.error)
+    : null;
 
   const submitForm = handleSubmit((values): void => {
     loginMutation.mutate(values);
@@ -57,7 +58,7 @@ const LoginFormComponent: React.FC = () => {
       }}
       sx={{
         maxWidth: 520,
-        p: { xs: 2, md: 4 },
+        p: { xs: 2, md: 3 },
         border: `1px solid ${BORDER_COLORS.subtle}`,
         borderRadius: `${RADII.xl}px`,
         background: SURFACE_COLORS.glass,
@@ -114,16 +115,15 @@ const LoginFormComponent: React.FC = () => {
         )}
       />
 
-      <Box>
-        <Button
-          type="submit"
-          variant="contained"
-          size="large"
-          disabled={loginMutation.isPending}
-        >
-          {t("auth.login.submit")}
-        </Button>
-      </Box>
+      <Button
+        type="submit"
+        variant="contained"
+        size="large"
+        disabled={loginMutation.isPending}
+        sx={{ justifySelf: "start" }}
+      >
+        {t("auth.login.submit")}
+      </Button>
 
       <Typography variant="body2" color="text.secondary">
         {t("auth.login.noAccount")}{" "}
@@ -138,5 +138,3 @@ const LoginFormComponent: React.FC = () => {
     </Box>
   );
 };
-
-export const LoginForm: React.FC = LoginFormComponent;

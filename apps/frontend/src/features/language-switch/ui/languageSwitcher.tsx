@@ -20,8 +20,9 @@ const handleLanguageChange = (
   }
 };
 
-export const LanguageSwitcher: React.FC = () => {
+export const LanguageSwitcherComponent: React.FC = () => {
   const { t, i18n } = useTranslation();
+
   const currentLanguage = isSupportedLanguage(i18n.resolvedLanguage)
     ? i18n.resolvedLanguage
     : isSupportedLanguage(i18n.language)

@@ -8,7 +8,7 @@ import { AUDIENCE_VALUES, isAudience, useAudience } from "@/entities/audience";
 
 import { useTranslation } from "@/shared/i18n";
 
-const AudienceSwitcherComponent: React.FC = () => {
+export const AudienceSwitcherComponent: React.FC = observer(() => {
   const { t } = useTranslation();
   const store = useAudience();
 
@@ -36,6 +36,4 @@ const AudienceSwitcherComponent: React.FC = () => {
       ))}
     </ToggleButtonGroup>
   );
-};
-
-export const AudienceSwitcher: React.FC = observer(AudienceSwitcherComponent);
+});

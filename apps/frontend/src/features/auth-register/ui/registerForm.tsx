@@ -28,12 +28,9 @@ import { INITIAL_REGISTER_FORM_VALUES } from "./registerForm.constants";
 import type { RegisterFormValues } from "./registerForm.types";
 import { registerFormSchema } from "./registerForm.utils";
 
-const RegisterFormComponent: React.FC = () => {
+export const RegisterFormComponent: React.FC = () => {
   const { t } = useTranslation();
   const registerMutation = useRegister();
-  const authError = registerMutation.error
-    ? getAuthErrorCode(registerMutation.error)
-    : null;
   const {
     control,
     handleSubmit,
@@ -42,6 +39,10 @@ const RegisterFormComponent: React.FC = () => {
     defaultValues: INITIAL_REGISTER_FORM_VALUES,
     resolver: zodResolver(registerFormSchema),
   });
+
+  const authError = registerMutation.error
+    ? getAuthErrorCode(registerMutation.error)
+    : null;
 
   const submitForm = handleSubmit((values): void => {
     registerMutation.mutate({
@@ -61,7 +62,7 @@ const RegisterFormComponent: React.FC = () => {
       }}
       sx={{
         maxWidth: 520,
-        p: { xs: 2, md: 4 },
+        p: { xs: 2, md: 3 },
         border: `1px solid ${BORDER_COLORS.subtle}`,
         borderRadius: `${RADII.xl}px`,
         background: SURFACE_COLORS.glass,
@@ -162,16 +163,15 @@ const RegisterFormComponent: React.FC = () => {
         )}
       />
 
-      <Box>
-        <Button
-          type="submit"
-          variant="contained"
-          size="large"
-          disabled={registerMutation.isPending}
-        >
-          {t("auth.register.submit")}
-        </Button>
-      </Box>
+      <Button
+        type="submit"
+        variant="contained"
+        size="large"
+        disabled={registerMutation.isPending}
+        sx={{ justifySelf: "start" }}
+      >
+        {t("auth.register.submit")}
+      </Button>
 
       <Typography variant="body2" color="text.secondary">
         {t("auth.register.haveAccount")}{" "}
@@ -182,5 +182,3 @@ const RegisterFormComponent: React.FC = () => {
     </Box>
   );
 };
-
-export const RegisterForm: React.FC = RegisterFormComponent;

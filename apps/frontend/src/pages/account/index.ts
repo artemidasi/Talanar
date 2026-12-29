@@ -1,1 +1,1 @@
-export { AccountPage } from "./ui/accountPage";
+export { AccountPageComponent as AccountPage } from "./ui/accountPage";

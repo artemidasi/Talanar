@@ -6,4 +6,6 @@ export const INITIAL_MASTER_SESSION_FORM_VALUES: MasterSessionFormValues = {
   description: "",
   maxPlayers: 4,
   plannedSessions: 4,
+  startDate: "",
+  endDate: "",
 };

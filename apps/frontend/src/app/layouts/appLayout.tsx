@@ -20,9 +20,11 @@ export const AppLayout: React.FC = () => {
       }}
     >
       <SiteHeader />
+
       <Box sx={{ flex: 1 }}>
         <Outlet />
       </Box>
+
       <SiteFooter />
     </Box>
   );

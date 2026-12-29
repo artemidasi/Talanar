@@ -240,44 +240,43 @@ export const en = {
     myAdventures: {
       title: "My adventures",
       lead: "Create a new adventure or campaign and return to the games you have already created.",
-      formTitle: "New adventure",
+      edit: "Edit",
+      create: "Create",
       createdTitle: "Created games",
       empty:
-        "You have not created any games yet. Fill in the form above to create the first one.",
+        "You have not created any games yet. Click “Create” to create the first one.",
+      loading: "Loading created games...",
       format: "Format",
       players: "Players",
       plannedSessions: "Sessions",
-      createdAt: "Created",
+      startDate: "Start",
+      endDate: "End",
     },
     myGames: {
       title: "My games",
       lead: "Games you take part in and ways to join new adventures.",
       currentTitle: "Current adventures",
       currentEmpty: "Active games will appear here when you start playing.",
-      joinTitle: "Join a game",
-      joinText:
-        "Open the list of public adventures to see which games are ongoing and which are still recruiting.",
-      allAdventures: "All adventures",
+      joinGame: "Join a game",
     },
     legalNotice:
       "Sections for masters and players are available in the individual version.",
   },
   adventures: {
-    eyebrow: "Public adventures",
-    title: "Adventures",
-    lead: "Public games of the world of Talanar: see which are ongoing and which are still recruiting.",
-    filters: {
-      label: "Adventure status",
-      all: "All",
-      recruiting: "Recruiting",
+    tabs: {
+      label: "Game status",
       ongoing: "Ongoing",
+      recruiting: "Not started yet",
+      finished: "Finished",
     },
-    statuses: {
-      recruiting: "Recruiting",
-      ongoing: "Ongoing",
-    },
-    empty: "No adventures with this status yet.",
-    note: "Detailed adventure cards and sign-up will be available later.",
+    loading: "Loading adventures...",
+    loadError: "Could not load adventures. Try again.",
+    empty: "No public adventures yet.",
+    emptyStatus: "No games with this status yet.",
+    format: "Format",
+    startDate: "Start",
+    endDate: "End",
+    edit: "Edit",
   },
   legal: {
     eyebrow: "Legal entities",
@@ -292,11 +291,11 @@ export const en = {
     formatLabel: "Game format",
     formats: {
       oneShot: {
-        title: "One-shot adventure",
+        title: "One-shot",
         text: "A complete story for a single session.",
       },
       campaign: {
-        title: "Full campaign",
+        title: "Campaign",
         text: "A long story with multiple sessions and plot development.",
       },
     },
@@ -309,6 +308,12 @@ export const en = {
         label: "Description",
         placeholder: "What is the adventure or campaign about?",
       },
+      startDate: {
+        label: "Start date",
+      },
+      endDate: {
+        label: "End date",
+      },
       maxPlayers: {
         label: "Number of players",
       },
@@ -318,24 +323,54 @@ export const en = {
     },
     hints: {
       plannedSessions: "How many sessions the campaign is planned for.",
+      plannedSessionsOneShot: "A one-shot always has one session.",
+      plannedSessionsUnavailable: "Available only for a campaign.",
+      endDate: "Optional. If empty, the game has no end date.",
     },
     errors: {
       formatRequired: "Choose a game format.",
       titleRequired: "Enter a title.",
       titleMinLength: "The title must be at least 2 characters long.",
       titleMaxLength: "The title must be no longer than 80 characters.",
+      descriptionInvalid: "The description must be text.",
       descriptionMaxLength:
         "The description must be no longer than 600 characters.",
+      endDateBeforeStart: "The end date cannot be earlier than the start date.",
+      endDateInvalid: "Enter a valid end date.",
+      startDateInvalid: "Enter a valid start date.",
+      startDateRequired: "Enter a start date.",
+      maxPlayersInvalid:
+        "Number of players must be a whole number greater than 0.",
+      plannedSessionsInvalid:
+        "Number of sessions must be a whole number greater than 0.",
+      plannedSessionsNotAllowed:
+        "A one-shot adventure does not have a number of sessions.",
+      plannedSessionsRequired:
+        "Enter the number of sessions for a full campaign.",
+      notFound: "Session not found.",
+      validationError: "Check that the fields are filled in correctly.",
+      unauthorized: "You need to sign in.",
+      networkError: "Could not reach the server. Try again.",
+      unknownError: "Could not save the session. Try again.",
     },
     submit: "Create a session",
+    updateSubmit: "Save changes",
+    cancel: "Cancel",
+    modal: {
+      createTitle: "New adventure",
+      editTitle: "Edit session",
+      close: "Close",
+    },
     success: {
       eyebrow: "Session created",
       title: "Session draft is ready",
       format: "Format",
       players: "Players",
       plannedSessions: "Sessions",
-      oneShotFormat: "One-shot adventure",
-      campaignFormat: "Full campaign",
+      startDate: "Start",
+      endDate: "End",
+      oneShotFormat: "One-shot",
+      campaignFormat: "Campaign",
       createAnother: "Create another",
     },
   },

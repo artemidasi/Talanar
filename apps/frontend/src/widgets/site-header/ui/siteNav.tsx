@@ -12,11 +12,12 @@ import { useTranslation } from "@/shared/i18n";
 
 import { MAIN_NAV } from "../model/nav.constants";
 
-const SiteNavComponent: React.FC = () => {
+export const SiteNavComponent: React.FC = observer(() => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { audience } = useAudience();
   const { user } = useAuthUser();
+
   const visibleItems = MAIN_NAV.filter(
     (item) =>
       (!item.feature || hasAudienceFeature(audience, item.feature)) &&
@@ -61,6 +62,4 @@ const SiteNavComponent: React.FC = () => {
       })}
     </Stack>
   );
-};
-
-export const SiteNav: React.FC = observer(SiteNavComponent);
+});

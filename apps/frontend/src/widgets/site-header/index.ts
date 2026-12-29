@@ -1,1 +1,1 @@
-export { SiteHeader } from "./ui/siteHeader";
+export { SiteHeaderComponent as SiteHeader } from "./ui/siteHeader";

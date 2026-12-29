@@ -1,1 +1,1 @@
-export { AuthActions } from "./ui/authActions";
+export { AuthActionsComponent as AuthActions } from "./ui/authActions";

@@ -2,24 +2,25 @@ import type * as React from "react";
 
 import { Box, CircularProgress, Container, Typography } from "@mui/material";
 
+import { AccountAuth } from "@/widgets/account-auth";
+import { AccountCabinet } from "@/widgets/account-cabinet";
+
 import { useAuthUser } from "@/entities/auth";
 
 import { useTranslation } from "@/shared/i18n";
 
-import { AccountAuth } from "./accountAuth";
-import { AccountCabinet } from "./accountCabinet";
-
-const AccountPageComponent: React.FC = () => {
+export const AccountPageComponent: React.FC = () => {
   const { t } = useTranslation();
   const { user, isInitialized } = useAuthUser();
 
   return (
-    <Box component="main" sx={{ py: { xs: 4, md: 7 } }}>
+    <Box component="main" sx={{ pt: { xs: 2, md: 3 }, pb: { xs: 4, md: 6 } }}>
       <Container maxWidth="lg" sx={{ display: "grid", gap: 3 }}>
         <Box sx={{ maxWidth: 760 }}>
           <Typography variant="h1" sx={{ mb: 2 }}>
             {t("account.title")}
           </Typography>
+
           <Typography color="text.secondary">
             {user
               ? t("account.leadAuth", { login: user.login })
@@ -40,5 +41,3 @@ const AccountPageComponent: React.FC = () => {
     </Box>
   );
 };
-
-export const AccountPage: React.FC = AccountPageComponent;

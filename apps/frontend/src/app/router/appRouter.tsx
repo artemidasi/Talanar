@@ -16,10 +16,14 @@ export const AppRouter: React.FC = () => {
       <Routes>
         <Route element={<AppLayout />}>
           <Route path={ROUTES.main} element={<MainPage />} />
+
           <Route path={ROUTES.about} element={<AboutPage />} />
+
           <Route path={ROUTES.adventures} element={<AdventuresPage />} />
+
           <Route path={ROUTES.account} element={<AccountPage />} />
         </Route>
+
         <Route path="*" element={<Navigate to={ROUTES.main} replace />} />
       </Routes>
     </BrowserRouter>

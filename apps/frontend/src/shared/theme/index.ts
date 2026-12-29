@@ -2,6 +2,7 @@ export type { AppTheme } from "./theme.types";
 
 export { GOLD, NEUTRAL, SEMANTIC_COLORS, SILVER } from "./palette.constants";
 export {
+  ACTION_COLORS,
   BACKGROUNDS,
   BORDER_COLORS,
   CSS_VARIABLES,

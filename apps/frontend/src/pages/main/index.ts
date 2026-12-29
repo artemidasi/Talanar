@@ -1,1 +1,1 @@
-export { MainPage } from "./ui/mainPage";
+export { MainPageComponent as MainPage } from "./ui/mainPage";

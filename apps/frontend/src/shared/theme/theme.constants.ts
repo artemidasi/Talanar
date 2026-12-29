@@ -32,6 +32,17 @@ export const BORDER_COLORS = {
   accent: "rgba(201, 162, 39, 0.38)",
 } as const;
 
+export const ACTION_COLORS = {
+  edit: "#5B9BF5",
+  editSoft: "rgba(91, 155, 245, 0.12)",
+  editBorder: "rgba(91, 155, 245, 0.4)",
+  editHover: "rgba(91, 155, 245, 0.22)",
+  close: "#E56B6B",
+  closeSoft: "rgba(229, 107, 107, 0.12)",
+  closeBorder: "rgba(229, 107, 107, 0.4)",
+  closeHover: "rgba(229, 107, 107, 0.22)",
+} as const;
+
 export const SURFACE_COLORS = {
   page: NEUTRAL[950],
   paper: NEUTRAL[900],

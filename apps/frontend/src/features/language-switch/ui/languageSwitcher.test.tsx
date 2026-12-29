@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { setLanguage } from "@/shared/i18n";
 
-import { LanguageSwitcher } from "./languageSwitcher";
+import { LanguageSwitcher } from "..";
 
 afterEach(() => {
   setLanguage("ru");

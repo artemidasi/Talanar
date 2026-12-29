@@ -32,7 +32,7 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 import { INITIAL_PLAYER_CHARACTER_FORM_VALUES } from "./playerCharacterForm.constants";
 import { playerCharacterSchema } from "./playerCharacterForm.utils";
 
-const PlayerCharacterFormComponent: React.FC = () => {
+export const PlayerCharacterFormComponent: React.FC = observer(() => {
   const { t } = useTranslation();
   const store = useCharacterStore();
   const [createdCharacter, setCreatedCharacter] =
@@ -63,7 +63,7 @@ const PlayerCharacterFormComponent: React.FC = () => {
         aria-labelledby="player-character-success-title"
         sx={{
           maxWidth: 760,
-          p: { xs: 2, md: 4 },
+          p: { xs: 2, md: 3 },
           border: `1px solid ${BORDER_COLORS.accent}`,
           borderRadius: `${RADII.xl}px`,
           background: SURFACE_COLORS.glass,
@@ -74,10 +74,13 @@ const PlayerCharacterFormComponent: React.FC = () => {
         <Typography variant="overline" component="p" color="primary.light">
           {t("playerCharacter.success.eyebrow")}
         </Typography>
+
         <Typography id="player-character-success-title" variant="h3">
           {t("playerCharacter.success.title")}
         </Typography>
+
         <Typography variant="h3">{createdCharacter.name}</Typography>
+
         <Stack
           component="dl"
           spacing={1}
@@ -94,10 +97,12 @@ const PlayerCharacterFormComponent: React.FC = () => {
             <Typography component="dt" color="text.secondary">
               {t("playerCharacter.success.race")}
             </Typography>
+
             <Typography component="dd" sx={{ m: 0 }}>
               {t(`playerCharacter.races.${createdCharacter.race}`)}
             </Typography>
           </Box>
+
           <Box
             sx={{
               display: "flex",
@@ -109,10 +114,12 @@ const PlayerCharacterFormComponent: React.FC = () => {
             <Typography component="dt" color="text.secondary">
               {t("playerCharacter.success.characterClass")}
             </Typography>
+
             <Typography component="dd" sx={{ m: 0 }}>
               {t(`playerCharacter.classes.${createdCharacter.characterClass}`)}
             </Typography>
           </Box>
+
           <Box
             sx={{
               display: "grid",
@@ -122,17 +129,21 @@ const PlayerCharacterFormComponent: React.FC = () => {
             <Typography component="dt" color="text.secondary">
               {t("playerCharacter.success.backstory")}
             </Typography>
+
             <Typography component="dd" sx={{ m: 0 }}>
               {createdCharacter.backstory ||
                 t("playerCharacter.success.backstoryEmpty")}
             </Typography>
           </Box>
         </Stack>
-        <Box>
-          <Button variant="outlined" onClick={handleCreateAnother}>
-            {t("playerCharacter.success.createAnother")}
-          </Button>
-        </Box>
+
+        <Button
+          variant="outlined"
+          onClick={handleCreateAnother}
+          sx={{ justifySelf: "start" }}
+        >
+          {t("playerCharacter.success.createAnother")}
+        </Button>
       </Box>
     );
   }
@@ -146,12 +157,12 @@ const PlayerCharacterFormComponent: React.FC = () => {
       }}
       sx={{
         maxWidth: 760,
-        p: { xs: 2, md: 4 },
+        p: { xs: 2, md: 3 },
         border: `1px solid ${BORDER_COLORS.subtle}`,
         borderRadius: `${RADII.xl}px`,
         background: SURFACE_COLORS.glass,
         display: "grid",
-        gap: 3,
+        gap: 2,
       }}
     >
       <Controller
@@ -266,15 +277,14 @@ const PlayerCharacterFormComponent: React.FC = () => {
         )}
       />
 
-      <Box>
-        <Button type="submit" variant="contained" size="large">
-          {t("playerCharacter.submit")}
-        </Button>
-      </Box>
+      <Button
+        type="submit"
+        variant="contained"
+        size="large"
+        sx={{ justifySelf: "start" }}
+      >
+        {t("playerCharacter.submit")}
+      </Button>
     </Box>
   );
-};
-
-export const PlayerCharacterForm: React.FC = observer(
-  PlayerCharacterFormComponent,
-);
+});

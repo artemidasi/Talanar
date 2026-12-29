@@ -1,1 +1,1 @@
-export { AudienceSwitcher } from "./ui/audienceSwitcher";
+export { AudienceSwitcherComponent as AudienceSwitcher } from "./ui/audienceSwitcher";

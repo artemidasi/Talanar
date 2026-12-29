@@ -2,10 +2,10 @@ import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import {
+  Alert,
   Box,
   Button,
   FormHelperText,
-  MenuItem,
   Stack,
   TextField,
   ToggleButton,
@@ -13,21 +13,21 @@ import {
   Typography,
 } from "@mui/material";
 
-import { observer } from "mobx-react-lite";
-
-import { yupResolver } from "@hookform/resolvers/yup";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 import {
-  MAX_PLAYERS_OPTIONS,
-  PLANNED_SESSIONS_OPTIONS,
+  SESSION_ERROR_MESSAGES,
   SESSION_FORMATS,
+  formatSessionDate,
+  getSessionErrorCode,
+  getSessionValidationMessageKey,
   isSessionFormat,
-  useSessionStore,
+  toCreateSessionRequest,
+  toMasterSessionFormValues,
+  useCreateSession,
+  useUpdateSession,
 } from "@/entities/session";
-import type {
-  MasterSessionDraft,
-  MasterSessionFormValues,
-} from "@/entities/session";
+import type { MasterSessionFormValues, Session } from "@/entities/session";
 
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
@@ -35,32 +35,87 @@ import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
 import { INITIAL_MASTER_SESSION_FORM_VALUES } from "./masterSessionForm.constants";
 import { masterSessionSchema } from "./masterSessionForm.utils";
 
-const MasterSessionFormComponent: React.FC = () => {
-  const { t } = useTranslation();
-  const store = useSessionStore();
-  const [createdSession, setCreatedSession] =
-    React.useState<MasterSessionDraft | null>(null);
+type MasterSessionFormProps = {
+  session?: Session;
+  onSuccess?: (session: Session) => void;
+  onCancel?: () => void;
+};
+
+const handlePositiveIntegerChange = (
+  event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  onChange: (value: number | "") => void,
+): void => {
+  const { value } = event.target;
+
+  if (/^\d*$/.test(value)) {
+    onChange(value === "" ? "" : Number(value));
+  }
+};
+
+export const MasterSessionFormComponent: React.FC<MasterSessionFormProps> = ({
+  session,
+  onSuccess,
+  onCancel,
+}) => {
+  const { t, i18n } = useTranslation();
+
+  const createSessionMutation = useCreateSession();
+  const updateSessionMutation = useUpdateSession();
+  const activeMutation = session
+    ? updateSessionMutation
+    : createSessionMutation;
+  const createdSession = createSessionMutation.data?.session ?? null;
+
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<MasterSessionFormValues>({
-    defaultValues: INITIAL_MASTER_SESSION_FORM_VALUES,
-    resolver: yupResolver(masterSessionSchema),
+    defaultValues: session
+      ? toMasterSessionFormValues(session)
+      : INITIAL_MASTER_SESSION_FORM_VALUES,
+    resolver: zodResolver(masterSessionSchema),
   });
+
   const format = useWatch({ control, name: "format" });
 
-  const submitForm = handleSubmit((values): void => {
-    setCreatedSession(store.addSession(values));
+  const submitForm = handleSubmit((values) => {
+    if (!values.format) {
+      return;
+    }
+
+    const payload = toCreateSessionRequest({
+      ...values,
+      format: values.format,
+    });
+
+    if (session) {
+      updateSessionMutation.mutate(
+        { sessionId: session.id, payload },
+        {
+          onSuccess: ({ session: updatedSession }) => {
+            onSuccess?.(updatedSession);
+          },
+        },
+      );
+      return;
+    }
+
+    createSessionMutation.mutate(payload);
   });
+
+  const sessionError = activeMutation.error
+    ? getSessionErrorCode(activeMutation.error)
+    : null;
 
   const handleCreateAnother = (): void => {
     reset(INITIAL_MASTER_SESSION_FORM_VALUES);
-    setCreatedSession(null);
+    createSessionMutation.reset();
   };
 
-  if (createdSession) {
+  if (!session && createdSession) {
     const formatTitle = t(
       `masterSession.formats.${createdSession.format}.title`,
     );
@@ -70,21 +125,23 @@ const MasterSessionFormComponent: React.FC = () => {
         component="section"
         aria-labelledby="master-session-success-title"
         sx={{
-          maxWidth: 760,
-          p: { xs: 2, md: 4 },
+          maxWidth: "100%",
+          p: 2,
           border: `1px solid ${BORDER_COLORS.accent}`,
           borderRadius: `${RADII.xl}px`,
           background: SURFACE_COLORS.glass,
           display: "grid",
-          gap: 2,
+          gap: 1.5,
         }}
       >
         <Typography variant="overline" component="p" color="primary.light">
           {t("masterSession.success.eyebrow")}
         </Typography>
+
         <Typography id="master-session-success-title" variant="h3">
           {t("masterSession.success.title")}
         </Typography>
+
         <Typography variant="h3">{createdSession.title}</Typography>
         {createdSession.description && (
           <Typography color="text.secondary">
@@ -107,10 +164,12 @@ const MasterSessionFormComponent: React.FC = () => {
             <Typography component="dt" color="text.secondary">
               {t("masterSession.success.format")}
             </Typography>
+
             <Typography component="dd" sx={{ m: 0 }}>
               {formatTitle}
             </Typography>
           </Box>
+
           <Box
             sx={{
               display: "flex",
@@ -122,6 +181,7 @@ const MasterSessionFormComponent: React.FC = () => {
             <Typography component="dt" color="text.secondary">
               {t("masterSession.success.players")}
             </Typography>
+
             <Typography component="dd" sx={{ m: 0 }}>
               {createdSession.maxPlayers}
             </Typography>
@@ -138,17 +198,55 @@ const MasterSessionFormComponent: React.FC = () => {
               <Typography component="dt" color="text.secondary">
                 {t("masterSession.success.plannedSessions")}
               </Typography>
+
               <Typography component="dd" sx={{ m: 0 }}>
                 {createdSession.plannedSessions}
               </Typography>
             </Box>
           )}
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: 2,
+              flexWrap: "wrap",
+            }}
+          >
+            <Typography component="dt" color="text.secondary">
+              {t("masterSession.success.startDate")}
+            </Typography>
+
+            <Typography component="dd" sx={{ m: 0 }}>
+              {formatSessionDate(createdSession.startDate, i18n.language)}
+            </Typography>
+          </Box>
+          {createdSession.endDate !== null && (
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 2,
+                flexWrap: "wrap",
+              }}
+            >
+              <Typography component="dt" color="text.secondary">
+                {t("masterSession.success.endDate")}
+              </Typography>
+
+              <Typography component="dd" sx={{ m: 0 }}>
+                {formatSessionDate(createdSession.endDate, i18n.language)}
+              </Typography>
+            </Box>
+          )}
         </Stack>
-        <Box>
-          <Button variant="outlined" onClick={handleCreateAnother}>
-            {t("masterSession.success.createAnother")}
-          </Button>
-        </Box>
+
+        <Button
+          variant="outlined"
+          onClick={handleCreateAnother}
+          sx={{ justifySelf: "start" }}
+        >
+          {t("masterSession.success.createAnother")}
+        </Button>
       </Box>
     );
   }
@@ -156,29 +254,41 @@ const MasterSessionFormComponent: React.FC = () => {
   return (
     <Box
       component="form"
-      noValidate
+      sx={{
+        display: "grid",
+        gap: 2,
+        "& .MuiFormHelperText-root": {
+          mt: 0.5,
+          fontSize: "0.72rem",
+          lineHeight: 1.35,
+        },
+        "& .MuiFormHelperText-root:not(.Mui-error)": {
+          color: "text.secondary",
+          opacity: 0.65,
+        },
+      }}
       onSubmit={(event) => {
+        activeMutation.reset();
         void submitForm(event);
       }}
-      sx={{
-        maxWidth: 760,
-        p: { xs: 2, md: 4 },
-        border: `1px solid ${BORDER_COLORS.subtle}`,
-        borderRadius: `${RADII.xl}px`,
-        background: SURFACE_COLORS.glass,
-        display: "grid",
-        gap: 3,
-      }}
+      noValidate
     >
+      {sessionError && (
+        <Alert severity="error" variant="outlined">
+          {t(SESSION_ERROR_MESSAGES[sessionError])}
+        </Alert>
+      )}
+
       <Box>
         <Typography
           id="master-session-format-label"
           variant="subtitle1"
           component="p"
-          sx={{ fontWeight: 600, mb: 2 }}
+          sx={{ fontWeight: 600, mb: 1.5 }}
         >
           {t("masterSession.formatLabel")}
         </Typography>
+
         <Controller
           control={control}
           name="format"
@@ -188,14 +298,22 @@ const MasterSessionFormComponent: React.FC = () => {
               exclusive
               aria-labelledby="master-session-format-label"
               onChange={(_event, value: unknown) => {
-                if (isSessionFormat(value)) {
-                  field.onChange(value);
+                if (!isSessionFormat(value)) {
+                  return;
+                }
+
+                field.onChange(value);
+
+                if (value === "oneShot") {
+                  setValue("plannedSessions", 1);
+                } else if (format === "oneShot") {
+                  setValue("plannedSessions", 4);
                 }
               }}
               sx={{
                 display: "grid",
                 gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                gap: 2,
+                gap: 1.5,
                 width: "100%",
                 p: 0,
                 border: 0,
@@ -205,7 +323,7 @@ const MasterSessionFormComponent: React.FC = () => {
                   border: `1px solid ${BORDER_COLORS.subtle}`,
                   borderRadius: `${RADII.lg}px !important`,
                   margin: 0,
-                  p: 2,
+                  p: 1.5,
                   textAlign: "left",
                   alignItems: "flex-start",
                   justifyContent: "flex-start",
@@ -218,19 +336,21 @@ const MasterSessionFormComponent: React.FC = () => {
             >
               {SESSION_FORMATS.map((sessionFormat) => (
                 <ToggleButton key={sessionFormat} value={sessionFormat}>
-                  <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
+                  <Stack spacing={0.75} sx={{ alignItems: "flex-start" }}>
                     <Typography
                       component="span"
                       variant="subtitle2"
                       color="text.primary"
-                      sx={{ fontWeight: 600 }}
+                      sx={{ fontWeight: 600, fontSize: "0.85rem" }}
                     >
                       {t(`masterSession.formats.${sessionFormat}.title`)}
                     </Typography>
+
                     <Typography
                       component="span"
                       variant="body2"
                       color="text.secondary"
+                      sx={{ fontSize: "0.8rem", lineHeight: 1.45 }}
                     >
                       {t(`masterSession.formats.${sessionFormat}.text`)}
                     </Typography>
@@ -241,7 +361,9 @@ const MasterSessionFormComponent: React.FC = () => {
           )}
         />
         {errors.format?.message && (
-          <FormHelperText error>{t(errors.format.message)}</FormHelperText>
+          <FormHelperText error>
+            {t(getSessionValidationMessageKey(errors.format.message))}
+          </FormHelperText>
         )}
       </Box>
 
@@ -252,12 +374,15 @@ const MasterSessionFormComponent: React.FC = () => {
           <TextField
             {...field}
             fullWidth
+            size="small"
             required
             label={t("masterSession.fields.title.label")}
             placeholder={t("masterSession.fields.title.placeholder")}
             error={Boolean(errors.title)}
             helperText={
-              errors.title?.message ? t(errors.title.message) : undefined
+              errors.title?.message
+                ? t(getSessionValidationMessageKey(errors.title.message))
+                : undefined
             }
           />
         )}
@@ -270,14 +395,15 @@ const MasterSessionFormComponent: React.FC = () => {
           <TextField
             {...field}
             fullWidth
+            size="small"
             multiline
-            minRows={4}
+            minRows={3}
             label={t("masterSession.fields.description.label")}
             placeholder={t("masterSession.fields.description.placeholder")}
             error={Boolean(errors.description)}
             helperText={
               errors.description?.message
-                ? t(errors.description.message)
+                ? t(getSessionValidationMessageKey(errors.description.message))
                 : undefined
             }
           />
@@ -287,7 +413,59 @@ const MasterSessionFormComponent: React.FC = () => {
       <Box
         sx={{
           display: "grid",
-          gap: 2,
+          gap: 1.5,
+          gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+          alignItems: "start",
+        }}
+      >
+        <Controller
+          control={control}
+          name="startDate"
+          render={({ field }) => (
+            <TextField
+              {...field}
+              type="date"
+              fullWidth
+              size="small"
+              required
+              label={t("masterSession.fields.startDate.label")}
+              slotProps={{ inputLabel: { shrink: true } }}
+              error={Boolean(errors.startDate)}
+              helperText={
+                errors.startDate?.message
+                  ? t(getSessionValidationMessageKey(errors.startDate.message))
+                  : undefined
+              }
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="endDate"
+          render={({ field }) => (
+            <TextField
+              {...field}
+              type="date"
+              fullWidth
+              size="small"
+              label={t("masterSession.fields.endDate.label")}
+              slotProps={{ inputLabel: { shrink: true } }}
+              error={Boolean(errors.endDate)}
+              helperText={
+                errors.endDate?.message
+                  ? t(getSessionValidationMessageKey(errors.endDate.message))
+                  : t("masterSession.hints.endDate")
+              }
+            />
+          )}
+        />
+      </Box>
+
+      <Box
+        sx={{
+          display: "grid",
+          gap: 1.5,
           gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
           alignItems: "start",
         }}
@@ -297,60 +475,94 @@ const MasterSessionFormComponent: React.FC = () => {
           name="maxPlayers"
           render={({ field }) => (
             <TextField
-              select
+              {...field}
               fullWidth
+              size="small"
+              type="text"
               label={t("masterSession.fields.maxPlayers.label")}
-              value={field.value}
-              onChange={(event) => {
-                field.onChange(Number(event.target.value));
+              slotProps={{
+                htmlInput: { inputMode: "numeric", pattern: "[0-9]*" },
               }}
-              onBlur={field.onBlur}
-              name={field.name}
-            >
-              {MAX_PLAYERS_OPTIONS.map((count) => (
-                <MenuItem key={count} value={count}>
-                  {count}
-                </MenuItem>
-              ))}
-            </TextField>
+              onChange={(event) => {
+                handlePositiveIntegerChange(event, field.onChange);
+              }}
+              error={Boolean(errors.maxPlayers)}
+              helperText={
+                errors.maxPlayers?.message
+                  ? t(getSessionValidationMessageKey(errors.maxPlayers.message))
+                  : undefined
+              }
+            />
           )}
         />
 
-        {format === "campaign" && (
-          <Controller
-            control={control}
-            name="plannedSessions"
-            render={({ field }) => (
-              <TextField
-                select
-                fullWidth
-                label={t("masterSession.fields.plannedSessions.label")}
-                helperText={t("masterSession.hints.plannedSessions")}
-                value={field.value}
-                onChange={(event) => {
-                  field.onChange(Number(event.target.value));
-                }}
-                onBlur={field.onBlur}
-                name={field.name}
-              >
-                {PLANNED_SESSIONS_OPTIONS.map((count) => (
-                  <MenuItem key={count} value={count}>
-                    {count}
-                  </MenuItem>
-                ))}
-              </TextField>
-            )}
-          />
-        )}
+        <Controller
+          control={control}
+          name="plannedSessions"
+          render={({ field }) => (
+            <TextField
+              {...field}
+              fullWidth
+              size="small"
+              type="text"
+              disabled={format !== "campaign"}
+              label={t("masterSession.fields.plannedSessions.label")}
+              placeholder={format === null ? "—" : undefined}
+              slotProps={{
+                inputLabel: { shrink: true },
+                htmlInput: { inputMode: "numeric", pattern: "[0-9]*" },
+              }}
+              value={
+                format === "campaign"
+                  ? field.value
+                  : format === "oneShot"
+                    ? 1
+                    : ""
+              }
+              onChange={(event) => {
+                if (format === "campaign") {
+                  handlePositiveIntegerChange(event, field.onChange);
+                }
+              }}
+              error={Boolean(errors.plannedSessions)}
+              helperText={
+                errors.plannedSessions?.message
+                  ? t(
+                      getSessionValidationMessageKey(
+                        errors.plannedSessions.message,
+                      ),
+                    )
+                  : format === "campaign"
+                    ? t("masterSession.hints.plannedSessions")
+                    : format === "oneShot"
+                      ? t("masterSession.hints.plannedSessionsOneShot")
+                      : t("masterSession.hints.plannedSessionsUnavailable")
+              }
+            />
+          )}
+        />
       </Box>
 
-      <Box>
-        <Button type="submit" variant="contained" size="large">
-          {t("masterSession.submit")}
+      <Stack direction="row" spacing={1.5} sx={{ justifySelf: "start" }}>
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={activeMutation.isPending}
+        >
+          {session
+            ? t("masterSession.updateSubmit")
+            : t("masterSession.submit")}
         </Button>
-      </Box>
+        {onCancel && (
+          <Button
+            variant="outlined"
+            onClick={onCancel}
+            disabled={activeMutation.isPending}
+          >
+            {t("masterSession.cancel")}
+          </Button>
+        )}
+      </Stack>
     </Box>
   );
 };
-
-export const MasterSessionForm: React.FC = observer(MasterSessionFormComponent);

@@ -7,7 +7,7 @@ import { BORDER_COLORS, RADII } from "@/shared/theme";
 
 import { SOCIAL_LINKS } from "../model/socialLinks.constants";
 
-export const SocialLinks: React.FC = () => {
+export const SocialLinksComponent: React.FC = () => {
   const { t } = useTranslation();
 
   return (
@@ -20,6 +20,7 @@ export const SocialLinks: React.FC = () => {
       >
         {t("footer.social.title")}
       </Typography>
+
       <Box
         component="ul"
         sx={{
@@ -53,6 +54,7 @@ export const SocialLinks: React.FC = () => {
             >
               <path d={social.path} />
             </SvgIcon>
+
             <Typography variant="caption" component="span">
               {t(social.labelKey)}
             </Typography>

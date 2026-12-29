@@ -1,47 +1,188 @@
-import { describe, expect, it } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 
-import { AdventuresPage } from "./adventuresPage";
+import { afterEach, describe, expect, it, jest } from "@jest/globals";
+import { fireEvent, screen, within } from "@testing-library/react";
+
+import { renderWithQuery } from "@/app/testing/renderWithQuery";
+
+import { getLocalDateString } from "@/entities/session";
+import { sessionApi } from "@/entities/session/api/session.api";
+
+import { AdventuresPage } from "..";
+
+const baseSession = {
+  masterId: "master-1",
+  format: "oneShot" as const,
+  description: "",
+  maxPlayers: 4,
+  plannedSessions: null,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+};
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 describe("AdventuresPage", () => {
-  it("shows public adventures and filters them by status", () => {
-    render(<AdventuresPage />);
+  it("switches public sessions between status tabs", async () => {
+    const today = getLocalDateString();
 
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      "Приключения",
+    jest.spyOn(sessionApi, "listPublic").mockResolvedValue({
+      sessions: [
+        {
+          ...baseSession,
+          id: "session-1",
+          title: "Будущее приключение",
+          startDate: "2099-01-01",
+          endDate: null,
+        },
+        {
+          ...baseSession,
+          id: "session-2",
+          title: "Текущая игра",
+          startDate: today,
+          endDate: today,
+        },
+        {
+          ...baseSession,
+          id: "session-3",
+          title: "Прошедшая игра",
+          startDate: "2000-01-01",
+          endDate: "2000-01-02",
+        },
+      ],
+    });
+
+    renderWithQuery(
+      <MemoryRouter initialEntries={["/adventures"]}>
+        <AdventuresPage />
+      </MemoryRouter>,
     );
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Тени старого города" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Пепел забытого королевства",
-      }),
-    ).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Идёт набор" }));
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Тени старого города" }),
+      await screen.findByRole("heading", { level: 3, name: "Текущая игра" }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Ещё не начались" }));
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Будущее приключение" }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("heading", {
-        level: 2,
-        name: "Пепел забытого королевства",
-      }),
+      screen.queryByRole("heading", { level: 3, name: "Текущая игра" }),
     ).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Идут сейчас" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Закончены" }));
 
     expect(
-      screen.queryByRole("heading", { level: 2, name: "Тени старого города" }),
-    ).toBeNull();
+      screen.getByRole("heading", { level: 3, name: "Прошедшая игра" }),
+    ).toBeTruthy();
     expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Пепел забытого королевства",
+      screen.queryByRole("heading", { level: 3, name: "Будущее приключение" }),
+    ).toBeNull();
+  });
+
+  it("shows edit only for sessions created by the current user", async () => {
+    const today = getLocalDateString();
+
+    jest.spyOn(sessionApi, "listPublic").mockResolvedValue({
+      sessions: [
+        {
+          ...baseSession,
+          id: "session-1",
+          masterId: "master-1",
+          title: "Моя игра",
+          startDate: today,
+          endDate: today,
+        },
+        {
+          ...baseSession,
+          id: "session-2",
+          masterId: "master-2",
+          title: "Чужая игра",
+          startDate: today,
+          endDate: today,
+        },
+      ],
+    });
+
+    renderWithQuery(
+      <MemoryRouter initialEntries={["/adventures"]}>
+        <AdventuresPage />
+      </MemoryRouter>,
+      {
+        user: {
+          id: "master-1",
+          login: "master",
+          email: "master@example.com",
+          createdAt: new Date().toISOString(),
+        },
+      },
+    );
+
+    const ownCard = (
+      await screen.findByRole("heading", { level: 3, name: "Моя игра" })
+    ).closest("li");
+    const otherCard = screen
+      .getByRole("heading", { level: 3, name: "Чужая игра" })
+      .closest("li");
+
+    expect(ownCard).not.toBeNull();
+    expect(otherCard).not.toBeNull();
+    expect(
+      within(ownCard as HTMLElement).getByRole("button", {
+        name: "Редактировать",
       }),
     ).toBeTruthy();
+    expect(
+      within(otherCard as HTMLElement).queryByRole("button", {
+        name: "Редактировать",
+      }),
+    ).toBeNull();
+  });
+
+  it("opens the recruiting tab from the status query param", async () => {
+    const today = getLocalDateString();
+
+    jest.spyOn(sessionApi, "listPublic").mockResolvedValue({
+      sessions: [
+        {
+          ...baseSession,
+          id: "session-1",
+          title: "Текущая игра",
+          startDate: today,
+          endDate: today,
+        },
+        {
+          ...baseSession,
+          id: "session-2",
+          title: "Будущее приключение",
+          startDate: "2099-01-01",
+          endDate: null,
+        },
+      ],
+    });
+
+    renderWithQuery(
+      <MemoryRouter initialEntries={["/adventures?status=recruiting"]}>
+        <AdventuresPage />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 3,
+        name: "Будущее приключение",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("heading", { level: 3, name: "Текущая игра" }),
+    ).toBeNull();
+    expect(
+      screen
+        .getByRole("tab", { name: "Ещё не начались" })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
   });
 });

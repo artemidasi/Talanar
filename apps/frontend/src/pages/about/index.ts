@@ -1,1 +1,1 @@
-export { AboutPage } from "./ui/aboutPage";
+export { AboutPageComponent as AboutPage } from "./ui/aboutPage";

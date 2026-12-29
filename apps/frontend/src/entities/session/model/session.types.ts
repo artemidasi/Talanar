@@ -1,4 +1,7 @@
-export type SessionFormat = "oneShot" | "campaign";
+import type {
+  SessionErrorCode,
+  SessionFormat,
+} from "@talanar/contracts/sessions";
 
 export type MasterSessionFormValues = {
   format: SessionFormat | null;
@@ -6,14 +9,11 @@ export type MasterSessionFormValues = {
   description: string;
   maxPlayers: number;
   plannedSessions: number;
+  startDate: string;
+  endDate: string;
 };
 
-export type MasterSessionDraft = {
-  id: string;
-  format: SessionFormat;
-  title: string;
-  description: string;
-  maxPlayers: number;
-  plannedSessions: number | null;
-  createdAt: string;
-};
+export type SessionStatus = "recruiting" | "ongoing" | "finished";
+
+export type SessionClientErrorCode =
+  SessionErrorCode | "UNAUTHORIZED" | "NETWORK_ERROR" | "UNKNOWN_ERROR";
