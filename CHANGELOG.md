@@ -1,3 +1,15 @@
+## [1.3.0](https://github.com/artemidasi/Talanar/compare/v1.2.0...v1.3.0) (2026-12-29)
+
+### Новые возможности
+
+* **backend:** добавить игроков и удаление игровых сессий ([7073cd6](https://github.com/artemidasi/Talanar/commit/7073cd651ffd74123ffe28de931479f6da635c72bb1b361edf72c81d6ff5759b))
+* **contracts:** расширить контракт сессий игроками и удалением ([31d8f8f](https://github.com/artemidasi/Talanar/commit/31d8f8f965993b540976d52f7c4e94463dd768af6ada10c3d16214cf6c29e132))
+* **frontend:** добавить страницу сессии, игроков и обновить кабинет ([5979116](https://github.com/artemidasi/Talanar/commit/5979116a0b5d3b8b0fc3919527e42471b635e618a0f5fddb270d5a54ac27480d))
+
+### Документация
+
+* описать игроков сессий в контракте и базе ([9f0329f](https://github.com/artemidasi/Talanar/commit/9f0329f76c1f17ee27908e5159e5e9e464d7f252859f993d502d9bfaa017991d))
+
 ## [1.2.0](https://github.com/artemidasi/Talanar/compare/v1.1.1...v1.2.0) (2026-12-29)
 
 ### Новые возможности
