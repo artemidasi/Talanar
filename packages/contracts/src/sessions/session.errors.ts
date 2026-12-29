@@ -1,5 +1,9 @@
 export const SESSION_ERROR_CODES = {
   notFound: "SESSION_NOT_FOUND",
+  playerAlreadyJoined: "SESSION_PLAYER_ALREADY_JOINED",
+  playerIsMaster: "SESSION_PLAYER_IS_MASTER",
+  playerNotFound: "SESSION_PLAYER_NOT_FOUND",
+  playersLimitReached: "SESSION_PLAYERS_LIMIT_REACHED",
   validationError: "VALIDATION_ERROR",
 } as const;
 
@@ -23,6 +27,8 @@ export const SESSION_VALIDATION_ERRORS = {
   plannedSessionsInvalid: "plannedSessionsInvalid",
   plannedSessionsNotAllowed: "plannedSessionsNotAllowed",
   plannedSessionsRequired: "plannedSessionsRequired",
+  playerLoginMaxLength: "playerLoginMaxLength",
+  playerLoginRequired: "playerLoginRequired",
   startDateInvalid: "startDateInvalid",
   startDateRequired: "startDateRequired",
   titleMaxLength: "titleMaxLength",

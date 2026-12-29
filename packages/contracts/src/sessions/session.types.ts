@@ -1,5 +1,11 @@
 import type { SessionFormat } from "./session.schemas.js";
 
+export type SessionPlayer = {
+  userId: string;
+  login: string;
+  joinedAt: string;
+};
+
 export type Session = {
   id: string;
   masterId: string;
@@ -10,6 +16,7 @@ export type Session = {
   plannedSessions: number | null;
   startDate: string;
   endDate: string | null;
+  players: SessionPlayer[];
   createdAt: string;
   updatedAt: string;
 };

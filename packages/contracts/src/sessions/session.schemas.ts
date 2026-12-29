@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   SESSION_DESCRIPTION_MAX_LENGTH,
   SESSION_FORMATS,
+  SESSION_PLAYER_LOGIN_MAX_LENGTH,
   SESSION_TITLE_MAX_LENGTH,
   SESSION_TITLE_MIN_LENGTH,
 } from "./session.constants.js";
@@ -66,6 +67,15 @@ export const sessionEndDateSchema = z
   .refine(isValidDateOnly, SESSION_VALIDATION_ERRORS.endDateInvalid);
 
 export const nullableSessionEndDateSchema = sessionEndDateSchema.nullable();
+
+export const sessionPlayerLoginSchema = z
+  .string({ error: SESSION_VALIDATION_ERRORS.playerLoginRequired })
+  .trim()
+  .min(1, SESSION_VALIDATION_ERRORS.playerLoginRequired)
+  .max(
+    SESSION_PLAYER_LOGIN_MAX_LENGTH,
+    SESSION_VALIDATION_ERRORS.playerLoginMaxLength,
+  );
 
 export type SessionFormat = (typeof SESSION_FORMATS)[number];
 
@@ -141,6 +151,17 @@ export const createSessionRequestSchema = z
       });
     }
   });
+
+export const addSessionPlayerRequestSchema = z
+  .object({
+    login: sessionPlayerLoginSchema,
+  })
+  .strict();
+
 export const updateSessionRequestSchema = createSessionRequestSchema;
+
 export type CreateSessionRequest = z.infer<typeof createSessionRequestSchema>;
 export type UpdateSessionRequest = z.infer<typeof updateSessionRequestSchema>;
+export type AddSessionPlayerRequest = z.infer<
+  typeof addSessionPlayerRequestSchema
+>;
