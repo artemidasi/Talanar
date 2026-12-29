@@ -151,8 +151,9 @@ model User {
   passwordHash String        @map("password_hash")
   email        String        @unique @map("email")
   createdAt    DateTime      @default(now()) @map("created_at")
-  authSessions AuthSession[]
-  sessions     Session[]
+  authSessions   AuthSession[]
+  sessions       Session[]
+  sessionPlayers SessionPlayer[]
 
   @@map("users")
 }
@@ -181,9 +182,23 @@ model Session {
   createdAt       DateTime      @default(now()) @map("created_at")
   updatedAt       DateTime      @updatedAt @map("updated_at")
   master          User          @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  players         SessionPlayer[]
 
   @@index([masterId])
   @@map("game_sessions")
+}
+
+model SessionPlayer {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @map("session_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  joinedAt  DateTime @default(now()) @map("joined_at")
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([userId])
+  @@map("session_players")
 }
 ```
 
@@ -229,7 +244,8 @@ model Session {
 | `master`          | `User`          | `@relation(...)`                     | связь с мастером                                 |
 
 - Формат хранится enum-типом `session_format`: новый формат добавляется значением в `SessionFormat` без изменения колонки.
-- Игроки, время начала и длительность добавляются сюда позже отдельными полями и связью участников; `Session.id` и `masterId` для этого уже готовы.
+- Игроки хранятся в таблице `session_players` (модель `SessionPlayer`): связь многие-ко-многим между `users` и `game_sessions`. Уникальный индекс `(session_id, user_id)` не даёт добавить игрока дважды, внешние ключи удаляют участников вместе с сессией или пользователем. Сервис дополнительно проверяет лимит `maxPlayers` и не даёт добавить мастера как игрока.
+- В ответе API у `Session` есть `players: [{ userId, login, joinedAt }]`; email и другие данные пользователей не отдаются.
 - Старая модель авторизации переименована в `AuthSession` и по-прежнему хранится в таблице `sessions` (`@@map`), поэтому данные и внешние ключи не менялись.
 
 ### 3.4. Ключевые решения
@@ -256,6 +272,7 @@ model Session {
 | `20261226185426_require_user_email` | делает `email` обязательной (`NOT NULL`)                                                                |
 | `20261228205301_add_game_sessions`  | enum `session_format` и таблица `game_sessions` для игровых сессий                                      |
 | `20261228213707_add_session_dates`  | колонки `start_date` (обязательная, с backfill) и `end_date` в `game_sessions`                          |
+| `20261229112711_add_session_players` | таблица `session_players`, уникальный индекс `(session_id, user_id)` и внешние ключи с каскадом |
 
 Поле `email` добавляли по схеме **expand → migrate → contract**: сначала необязательная колонка и backfill, потом отдельной миграцией — `NOT NULL`. Так миграция не падает на существующих строках и не выдумывает данные. Это стандартный приём для изменения схемы на живой базе.
 
@@ -499,7 +516,7 @@ await this.prisma.user.upsert({
 
 ### 6.4. Тесты без базы
 
-`apps/backend/src/testing/fakePrisma.ts` повторяет методы, которые использует код: `user.findUnique/create/upsert`, `authSession.create/findUnique/deleteMany` и `session.create/findMany/findFirst/update`. Хранит данные в `Map`; на дубль логина или почты бросает настоящую `Prisma.PrismaClientKnownRequestError` с кодом `P2002`. В тестах: `createFakePrisma() as unknown as PrismaService`. Если код начнёт использовать новый метод Prisma, фейк нужно дополнить.
+`apps/backend/src/testing/fakePrisma.ts` повторяет методы, которые использует код: `user.findUnique/create/upsert`, `authSession.create/findUnique/deleteMany`, `session.create/findMany/findFirst/update/delete` и `sessionPlayer.create`. Хранит данные в `Map`; на дубль логина, почты или игрока в сессии бросает настоящую `Prisma.PrismaClientKnownRequestError` с кодом `P2002`. В тестах: `createFakePrisma() as unknown as PrismaService`. Если код начнёт использовать новый метод Prisma, фейк нужно дополнить.
 
 Проверка владельца сущности вынесена в `common/ownership.ts` (`requireOwnedResource`): чужая и несуществующая запись дают одинаковую ошибку `404`. Тесты помощника — `common/ownership.spec.ts`; тесты сервиса сессий проверяют, что чужой мастер не может прочитать или изменить сессию.
 

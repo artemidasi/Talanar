@@ -42,7 +42,7 @@ packages/contracts/
       session.errors.ts     коды ошибок и коды валидации
       session.routes.ts     пути и сегменты маршрутов
       session.schemas.ts    zod-схемы запроса и типы из них
-      session.types.ts      Session, SessionResponse, SessionsResponse
+      session.types.ts      Session, SessionPlayer, SessionResponse, SessionsResponse
       index.ts              экспорт модуля sessions
 ```
 
@@ -92,10 +92,11 @@ export type LoginRequest = z.infer<typeof loginRequestSchema>;
 `Session` — игровая сессия мастера. Формат пока два значения (`oneShot`, `campaign`), список `SESSION_FORMATS` расширяется без смены типа.
 
 - `createSessionRequestSchema` и `updateSessionRequestSchema` проверяют `format`, `title`, `description`, `maxPlayers`, `plannedSessions`, `startDate` и `endDate`. `maxPlayers` — целое число больше 0. Для `oneShot` поле `plannedSessions` должно быть `null`, для `campaign` — целым числом больше 0. `startDate` обязательна, `endDate` необязательна (`null`); даты в формате `YYYY-MM-DD`, окончание не раньше начала. Тело изменения совпадает с телом создания.
+- `addSessionPlayerRequestSchema` проверяет тело добавления игрока: `{ login }` — логин зарегистрированного пользователя (строка до 32 символов, обрезается).
 - `getPlannedSessionsValidationError` — общее правило связи формата и числа встреч для схемы, DTO и backend-сервиса.
 - `getSessionDatesValidationError` — общее правило проверки дат начала и окончания для схемы, DTO и backend-сервиса.
-- `SESSION_ROUTES.list` — `GET` и `POST /sessions` (нужна cookie-сессия), `SESSION_ROUTES.publicList` — публичный `GET /sessions/public`, `SESSION_ROUTES.detail(id)` — `GET` и `PUT /sessions/:id` (нужна cookie-сессия). Изменять сессию может только мастер, который её создал; для чужой или несуществующей сессии `PUT` отвечает `404 SESSION_NOT_FOUND`.
-- `Session` содержит `masterId`, формат, поля формы, даты начала и окончания и `createdAt`/`updatedAt` в ISO-строках.
+- `SESSION_ROUTES.list` — `GET` и `POST /sessions` (нужна cookie-сессия), `SESSION_ROUTES.publicList` — публичный `GET /sessions/public`, `SESSION_ROUTES.publicDetail(id)` — публичный `GET /sessions/public/:id`, `SESSION_ROUTES.detail(id)` — `GET`, `PUT` и `DELETE /sessions/:id` (нужна cookie-сессия), `SESSION_ROUTES.players(id)` — `POST /sessions/:id/players` (нужна cookie-сессия мастера). Изменять и удалять сессию, добавлять игроков может только мастер, который её создал; для чужой или несуществующей сессии эти запросы отвечают `404 SESSION_NOT_FOUND`.
+- `Session` содержит `masterId`, формат, поля формы, даты начала и окончания, `players` (`userId`, `login`, `joinedAt` в ISO-строках) и `createdAt`/`updatedAt` в ISO-строках. Коды ошибок добавления игрока: `SESSION_PLAYER_NOT_FOUND` (404), `SESSION_PLAYER_IS_MASTER` (400), `SESSION_PLAYER_ALREADY_JOINED` (409), `SESSION_PLAYERS_LIMIT_REACHED` (409).
 - Проверка владельца сущности вынесена в backend-помощник `requireOwnedResource` (`apps/backend/src/common/ownership.ts`): чужая и несуществующая запись дают одинаковую ошибку `404`. Помощник переиспользуется для будущих сущностей.
 - На frontend доступ к частям интерфейса ограничивает `EntityOwnerGuard` (`apps/frontend/src/features/entity-owner-guard`): он сравнивает `ownerId` сущности с id текущего пользователя. Формы создания и редактирования сессии открываются в модальном окне `SessionFormModal`; кнопка редактирования в общем списке показывается через `EntityOwnerGuard`.
 
