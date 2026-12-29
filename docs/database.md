@@ -138,18 +138,26 @@ datasource db {
   provider = "postgresql"
 }
 
+enum SessionFormat {
+  oneShot  @map("one_shot")
+  campaign @map("campaign")
+
+  @@map("session_format")
+}
+
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  login        String    @unique
-  passwordHash String    @map("password_hash")
-  email        String    @unique @map("email")
-  createdAt    DateTime  @default(now()) @map("created_at")
+  id           String        @id @default(uuid()) @db.Uuid
+  login        String        @unique
+  passwordHash String        @map("password_hash")
+  email        String        @unique @map("email")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  authSessions AuthSession[]
   sessions     Session[]
 
   @@map("users")
 }
 
-model Session {
+model AuthSession {
   idHash    String   @id @map("id_hash")
   userId    String   @map("user_id") @db.Uuid
   expiresAt DateTime @map("expires_at")
@@ -159,22 +167,41 @@ model Session {
   @@index([userId])
   @@map("sessions")
 }
+
+model Session {
+  id              String        @id @default(uuid()) @db.Uuid
+  masterId        String        @map("master_id") @db.Uuid
+  format          SessionFormat
+  title           String
+  description     String        @default("")
+  maxPlayers      Int           @map("max_players")
+  plannedSessions Int?          @map("planned_sessions")
+  startDate       DateTime      @map("start_date") @db.Date
+  endDate         DateTime?     @map("end_date") @db.Date
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  master          User          @relation(fields: [masterId], references: [id], onDelete: Cascade)
+
+  @@index([masterId])
+  @@map("game_sessions")
+}
 ```
 
 В `datasource db` нет `url`: в Prisma 7 строка подключения задаётся в `prisma7.config.ts`.
 
 ### 3.1. Таблица `users` (модель `User`)
 
-| Поле           | Тип         | Атрибуты                             | Смысл                                               |
-| -------------- | ----------- | ------------------------------------ | --------------------------------------------------- |
-| `id`           | `String`    | `@id @default(uuid()) @db.Uuid`      | первичный ключ, UUID подставляет Prisma             |
-| `login`        | `String`    | `@unique`                            | уникальный логин, уникальность проверяет база       |
-| `passwordHash` | `String`    | `@map("password_hash")`              | scrypt-хеш пароля (`salt:hash`), не открытый пароль |
-| `email`        | `String`    | `@unique @map("email")`              | уникальная почта, хранится в нижнем регистре        |
-| `createdAt`    | `DateTime`  | `@default(now()) @map("created_at")` | время создания, ставит база                         |
-| `sessions`     | `Session[]` | —                                    | виртуальное поле связи, в таблице его нет           |
+| Поле           | Тип             | Атрибуты                             | Смысл                                               |
+| -------------- | --------------- | ------------------------------------ | --------------------------------------------------- |
+| `id`           | `String`        | `@id @default(uuid()) @db.Uuid`      | первичный ключ, UUID подставляет Prisma             |
+| `login`        | `String`        | `@unique`                            | уникальный логин, уникальность проверяет база       |
+| `passwordHash` | `String`        | `@map("password_hash")`              | scrypt-хеш пароля (`salt:hash`), не открытый пароль |
+| `email`        | `String`        | `@unique @map("email")`              | уникальная почта, хранится в нижнем регистре        |
+| `createdAt`    | `DateTime`      | `@default(now()) @map("created_at")` | время создания, ставит база                         |
+| `authSessions` | `AuthSession[]` | —                                    | виртуальное поле связи, в таблице его нет           |
+| `sessions`     | `Session[]`     | —                                    | игровые сессии мастера                              |
 
-### 3.2. Таблица `sessions` (модель `Session`)
+### 3.2. Таблица `sessions` (модель `AuthSession`)
 
 | Поле        | Тип        | Атрибуты                             | Смысл                                            |
 | ----------- | ---------- | ------------------------------------ | ------------------------------------------------ |
@@ -184,13 +211,34 @@ model Session {
 | `createdAt` | `DateTime` | `@default(now()) @map("created_at")` | когда создана                                    |
 | `user`      | `User`     | `@relation(...)`                     | связь с пользователем                            |
 
-### 3.3. Ключевые решения
+### 3.3. Таблица `game_sessions` (модель `Session`)
+
+| Поле              | Тип             | Атрибуты                             | Смысл                                            |
+| ----------------- | --------------- | ------------------------------------ | ------------------------------------------------ |
+| `id`              | `String`        | `@id @default(uuid()) @db.Uuid`      | первичный ключ игровой сессии                    |
+| `masterId`        | `String`        | `@map("master_id") @db.Uuid`         | ссылка на `users.id` — мастер-владелец           |
+| `format`          | `SessionFormat` | —                                    | формат игры: `oneShot` или `campaign`            |
+| `title`           | `String`        | —                                    | название сессии                                  |
+| `description`     | `String`        | `@default("")`                       | описание, может быть пустым                      |
+| `maxPlayers`      | `Int`           | `@map("max_players")`                | допустимое число игроков                         |
+| `plannedSessions` | `Int?`          | `@map("planned_sessions")`           | число встреч для сценария, для one-shot — `null` |
+| `startDate`       | `DateTime`      | `@map("start_date") @db.Date`        | дата начала игры, обязательна                    |
+| `endDate`         | `DateTime?`     | `@map("end_date") @db.Date`          | дата окончания игры, необязательна               |
+| `createdAt`       | `DateTime`      | `@default(now()) @map("created_at")` | когда создана                                    |
+| `updatedAt`       | `DateTime`      | `@updatedAt @map("updated_at")`      | когда изменена, ставит Prisma                    |
+| `master`          | `User`          | `@relation(...)`                     | связь с мастером                                 |
+
+- Формат хранится enum-типом `session_format`: новый формат добавляется значением в `SessionFormat` без изменения колонки.
+- Игроки, время начала и длительность добавляются сюда позже отдельными полями и связью участников; `Session.id` и `masterId` для этого уже готовы.
+- Старая модель авторизации переименована в `AuthSession` и по-прежнему хранится в таблице `sessions` (`@@map`), поэтому данные и внешние ключи не менялись.
+
+### 3.4. Ключевые решения
 
 - **Секреты только хешами.** Пароль — `scrypt` с солью, проверка через `timingSafeEqual`. В базе хранится SHA-256 от ID сессии; сам ID (случайные 32 байта в `base64url`) только в cookie клиента.
-- **`@map` / `@@map`.** В TypeScript camelCase (`passwordHash`), в Postgres snake_case (`password_hash`); модели `User`/`Session`, таблицы `users`/`sessions`.
-- **UUID.** `User.id` — `uuid` (`@db.Uuid`), `Session.userId` того же типа, иначе внешний ключ не создать. `Session.idHash` — `text`, потому что это SHA-256, а не UUID.
+- **`@map` / `@@map`.** В TypeScript camelCase (`passwordHash`), в Postgres snake_case (`password_hash`); модели `User`/`AuthSession`/`Session`, таблицы `users`/`sessions`/`game_sessions`.
+- **UUID.** `User.id` — `uuid` (`@db.Uuid`); `AuthSession.userId` и `Session.masterId` того же типа, иначе внешний ключ не создать. `AuthSession.idHash` — `text`, потому что это SHA-256, а не UUID.
 - **Уникальность.** `login` и `email` — `@unique`: база не даст дубль. Код ловит `P2002` и отвечает `409` с кодом `LOGIN_ALREADY_EXISTS` или `EMAIL_ALREADY_EXISTS`.
-- **Связь и каскад.** Один `User` — много `Session`. `onDelete: Cascade`: удалили пользователя — база удалила его сессии. `@@index([userId])` ускоряет поиск сессий по пользователю и каскадное удаление.
+- **Связь и каскад.** Один `User` — много `AuthSession` и много игровых `Session` (`masterId`). `onDelete: Cascade`: удалили пользователя — база удалила и сессии авторизации, и игровые сессии. `@@index([userId])` и `@@index([masterId])` ускоряют поиск и каскадное удаление.
 - **`@default(uuid())`** подставляет Prisma, а не база: в SQL у `id` нет `DEFAULT`. `@default(now())` — время на стороне базы (`DEFAULT CURRENT_TIMESTAMP`).
 
 ---
@@ -206,6 +254,8 @@ model Session {
 | `20261223113631_init`               | таблицы `users`, `sessions`, индексы, внешний ключ с `ON DELETE CASCADE`                                |
 | `20261224144600_add_user_email`     | добавляет необязательную колонку `email`, уникальный индекс и почту демо-мастеру (`master@example.com`) |
 | `20261226185426_require_user_email` | делает `email` обязательной (`NOT NULL`)                                                                |
+| `20261228205301_add_game_sessions`  | enum `session_format` и таблица `game_sessions` для игровых сессий                                      |
+| `20261228213707_add_session_dates`  | колонки `start_date` (обязательная, с backfill) и `end_date` в `game_sessions`                          |
 
 Поле `email` добавляли по схеме **expand → migrate → contract**: сначала необязательная колонка и backfill, потом отдельной миграцией — `NOT NULL`. Так миграция не падает на существующих строках и не выдумывает данные. Это стандартный приём для изменения схемы на живой базе.
 
@@ -449,9 +499,11 @@ await this.prisma.user.upsert({
 
 ### 6.4. Тесты без базы
 
-`apps/backend/src/testing/fakePrisma.ts` повторяет методы, которые использует код: `user.findUnique/create/upsert`, `session.create/findUnique/deleteMany`. Хранит данные в `Map`; на дубль логина или почты бросает настоящую `Prisma.PrismaClientKnownRequestError` с кодом `P2002`. В тестах: `createFakePrisma() as unknown as PrismaService`. Если код начнёт использовать новый метод Prisma, фейк нужно дополнить.
+`apps/backend/src/testing/fakePrisma.ts` повторяет методы, которые использует код: `user.findUnique/create/upsert`, `authSession.create/findUnique/deleteMany` и `session.create/findMany/findFirst/update`. Хранит данные в `Map`; на дубль логина или почты бросает настоящую `Prisma.PrismaClientKnownRequestError` с кодом `P2002`. В тестах: `createFakePrisma() as unknown as PrismaService`. Если код начнёт использовать новый метод Prisma, фейк нужно дополнить.
 
-Тесты: `auth.service.spec.ts`, `session.service.spec.ts`, `auth.controller.spec.ts`, `auth.validation.spec.ts`.
+Проверка владельца сущности вынесена в `common/ownership.ts` (`requireOwnedResource`): чужая и несуществующая запись дают одинаковую ошибку `404`. Тесты помощника — `common/ownership.spec.ts`; тесты сервиса сессий проверяют, что чужой мастер не может прочитать или изменить сессию.
+
+Тесты: `auth.service.spec.ts`, `session.service.spec.ts`, `auth.controller.spec.ts`, `auth.validation.spec.ts`, `sessions/sessions.service.spec.ts`, `sessions/sessions.validation.spec.ts`, `common/ownership.spec.ts`.
 
 ---
 
@@ -498,7 +550,7 @@ Backend-сервис:
 
 1. Закоммитить и запушить в `develop`.
 2. Vercel → Deployments: в логах backend должны быть `prisma migrate deploy` → `prisma generate` → `nest build`.
-3. После зелёного preview — релиз из `production` (`npm run release:patch` или `minor`) и деплой прода.
+3. После зелёного preview — релиз из `production` (`npm run release`) и деплой прода.
 
 Если сборка падает на `prisma migrate deploy` с ошибкой подключения — проверить, что `DATABASE_URL_UNPOOLED` задана в нужном окружении и интеграция подключена до сборки.
 
@@ -550,7 +602,7 @@ docker exec talanar-db psql -U talanar -d talanar -c 'select login, email from u
 docker exec talanar-db psql -U talanar -d talanar -c 'select count(*) from sessions;'
 ```
 
-Ожидаем: таблицы `users`, `sessions`, `_prisma_migrations`; у `users` — уникальные индексы по `login` и `email`, `email NOT NULL`; у `sessions` — первичный ключ по `id_hash`, индекс по `user_id`, внешний ключ `sessions_user_id_fkey` с `ON DELETE CASCADE`.
+Ожидаем: таблицы `users`, `sessions`, `game_sessions`, `_prisma_migrations`; у `users` — уникальные индексы по `login` и `email`, `email NOT NULL`; у `sessions` — первичный ключ по `id_hash`, индекс по `user_id`, внешний ключ `sessions_user_id_fkey` с `ON DELETE CASCADE`; у `game_sessions` — внешний ключ на `users.id` с `ON DELETE CASCADE`.
 
 В браузере (`npm run dev`, `http://127.0.0.1:5173`): войти как `master` / `talanar123`, обновить страницу — пользователь остался. Перезапустить backend (`Ctrl+C`, снова `npm run dev`) и обновить — сессия жива. Перезапустить контейнер (`docker compose stop db && docker compose start db`) — данные на месте.
 
@@ -573,7 +625,7 @@ curl -s -i -b /tmp/prod-cookies.txt https://<домен>/api/auth/me
 curl -s -i -b /tmp/prod-cookies.txt -X POST https://<домен>/api/auth/logout
 ```
 
-Neon Dashboard → Tables: таблицы `users`, `sessions`, `_prisma_migrations` на месте, в `users` есть `master`.
+Neon Dashboard → Tables: таблицы `users`, `sessions`, `game_sessions`, `_prisma_migrations` на месте, в `users` есть `master`.
 
 ---
 

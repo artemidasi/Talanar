@@ -10,9 +10,9 @@ apps/
     src/
       app/             инициализация: роутер, стили, корневой компонент
       pages/           страницы (main, about, adventures, account)
-      widgets/         составные блоки страниц (site-header, site-footer)
-      features/        пользовательские сценарии (вход, регистрация, формы мастера и игрока)
-      entities/        бизнес-сущности (auth, audience, character, session)
+      widgets/         составные блоки страниц (site-header, site-footer, about-sections, main-feed, main-links, account-auth, account-cabinet, adventure-list)
+      features/        пользовательские сценарии (вход, регистрация, выход, переключение языка и аудитории, фильтр приключений, формы мастера и игрока)
+      entities/        бизнес-сущности (auth, audience, character, session, adventure)
       shared/          переиспользуемый код (api, config, i18n, lib, query, storage, theme, ui)
     .storybook/        конфигурация Storybook
   backend/             NestJS (ESM)
@@ -27,25 +27,23 @@ docs/
   database.md          база данных: Docker, схема, миграции, деплой
 ```
 
-Слои `entities`, `features` и `widgets` уже используются: вход и регистрация, формы мастера и игрока, навигация и футер.
+Страницы в `pages` только собирают виджеты и связывают их с сущностями. Логика, данные и крупные блоки лежат в `entities`, `features` и `widgets`.
 
 ## Команды
 
 Всё запускается из корня.
 
-| Команда                 | Что делает                               |
-| ----------------------- | ---------------------------------------- |
-| `npm run dev`           | backend (3000) и frontend (5173) вместе  |
-| `npm run dev:frontend`  | только Vite dev server                   |
-| `npm run dev:backend`   | только NestJS в watch-режиме             |
-| `npm run build`         | сборка контракта и обоих приложений      |
-| `npm run typecheck`     | проверка типов в контракте и приложениях |
-| `npm test`              | Jest в обоих приложениях                 |
-| `npm run lint`          | oxlint по всему репозиторию              |
-| `npm run storybook`     | Storybook на 6006                        |
-| `npm run release:patch` | релиз patch-версии из ветки `production` |
-| `npm run release:minor` | релиз minor-версии из ветки `production` |
-| `npm run release:major` | релиз major-версии из ветки `production` |
+| Команда                | Что делает                               |
+| ---------------------- | ---------------------------------------- |
+| `npm run dev`          | backend (3000) и frontend (5173) вместе  |
+| `npm run dev:frontend` | только Vite dev server                   |
+| `npm run dev:backend`  | только NestJS в watch-режиме             |
+| `npm run build`        | сборка контракта и обоих приложений      |
+| `npm run typecheck`    | проверка типов в контракте и приложениях |
+| `npm test`             | Jest в обоих приложениях                 |
+| `npm run lint`         | oxlint по всему репозиторию              |
+| `npm run storybook`    | Storybook на 6006                        |
+| `npm run release`      | релиз новой версии из ветки `production` |
 
 Frontend проксирует `/api` на `http://localhost:3000`, поэтому запросы к backend идут с того же origin. Корневые `build`, `typecheck` и `test` сначала собирают `@talanar/contracts`, поэтому приложения всегда видят свежие типы и схемы.
 
@@ -56,12 +54,10 @@ Frontend проксирует `/api` на `http://localhost:3000`, поэтом�
 ```bash
 git switch production
 git merge develop
-npm run release:patch   # или release:minor, release:major
+npm run release
 ```
 
-Команда релиза сначала проверяет, что вы на ветке `production` и рабочая копия чистая, затем запускает `lint`, `typecheck`, `test` и `build`. После этого semantic-release поднимает версию в корне, в обоих приложениях и в `packages/contracts` (`package.json` и `package-lock.json`), обновляет `CHANGELOG.md`, создаёт релизный коммит и git-тег и отправляет их в `origin`. Если задан `GITHUB_TOKEN` или `GH_TOKEN`, также создаётся GitHub Release. После успешного релиза команда сама переключается на `develop`, подтягивает в неё `production` и отправляет `develop` в `origin`, чтобы версия в рабочей ветке сразу стала актуальной.
-
-Первый релиз будет версии `1.0.0` — так работает semantic-release при отсутствии предыдущих тегов. Дальше `release:patch`, `release:minor` и `release:major` поднимают версию на соответствующий уровень. Уровень версии задаёт команда релиза, а разделы `CHANGELOG.md` формируются из Conventional Commits.
+Команда релиза сначала проверяет, что вы на ветке `production` и рабочая копия чистая, затем запускает `lint`, `typecheck`, `test` и `build`. После этого semantic-release сам определяет уровень версии по Conventional Commits: `fix` и `perf` дают patch, `feat` — minor, `BREAKING CHANGE` — major. Он поднимает версию в корне, в обоих приложениях и в `packages/contracts` (`package.json` и `package-lock.json`), обновляет `CHANGELOG.md`, создаёт релизный коммит и git-тег и отправляет их в `origin`. Если задан `GITHUB_TOKEN` или `GH_TOKEN`, также создаётся GitHub Release. После успешного релиза команда сама переключается на `develop`, подтягивает в неё `production` и отправляет `develop` в `origin`, чтобы версия в рабочей ветке сразу стала актуальной.
 
 ## Conventional Commits
 
@@ -150,7 +146,7 @@ npm run dev                                             # backend (3000) и fron
 - «Мастеру» (`/master`) — форма создания сессии: формат игры (отдельное приключение или сценарий), название, описание, число игроков и встреч.
 - «Игроку» (`/player`) — форма создания персонажа: имя, раса, класс и предыстория.
 
-Формы сохраняют черновики в `localStorage`. Доступ к маршрутам защищён: гость перенаправляется на `/login`, после входа возвращается на исходную страницу.
+Форма персонажа сохраняет черновик в `localStorage`, а сессии мастера хранятся в базе и доступны через API. Доступ к маршрутам защищён: гость перенаправляется на `/login`, после входа возвращается на исходную страницу.
 
 ## Стек
 

@@ -12,13 +12,13 @@ Backend и frontend — два отдельных приложения. Рань
 
 Правило: **в контракте только то, что едет по сети.** Реализация остаётся в приложениях.
 
-| Входит в контракт            | Не входит в контракт               |
-| ---------------------------- | ---------------------------------- |
-| типы запроса и ответа        | Nest-контроллеры, сервисы, DTO     |
-| zod-схемы и правила проверки | тексты ошибок и переводы           |
+| Входит в контракт            | Не входит в контракт                |
+| ---------------------------- | ----------------------------------- |
+| типы запроса и ответа        | Nest-контроллеры, сервисы, DTO      |
+| zod-схемы и правила проверки | тексты ошибок и переводы            |
 | лимиты и шаблоны полей       | Prisma, модели базы, `passwordHash` |
-| коды ошибок                  | MobX-сторы, React-компоненты       |
-| пути и сегменты маршрутов    | вызовы `fetch` и `apiRequest`      |
+| коды ошибок                  | MobX-сторы, React-компоненты        |
+| пути и сегменты маршрутов    | вызовы `fetch` и `apiRequest`       |
 
 Пакет не зависит ни от backend, ни от frontend. Зависимость идёт только в одну сторону: приложения → контракт.
 
@@ -37,24 +37,32 @@ packages/contracts/
       auth.schemas.ts     zod-схемы запросов и типы из них
       auth.types.ts       AuthUser, AuthResponse
       index.ts            экспорт модуля auth
+    sessions/
+      session.constants.ts  форматы, лимиты и наборы значений
+      session.errors.ts     коды ошибок и коды валидации
+      session.routes.ts     пути и сегменты маршрутов
+      session.schemas.ts    zod-схемы запроса и типы из них
+      session.types.ts      Session, SessionResponse, SessionsResponse
+      index.ts              экспорт модуля sessions
 ```
 
 Пакет приватный (`private: true`) и собирается в `dist` командой `tsc`: рядом с `.js` появляются `.d.ts`. В `package.json` объявлены два входа:
 
 - `@talanar/contracts` — корневой `index.ts`;
-- `@talanar/contracts/auth` — модуль авторизации.
+- `@talanar/contracts/auth` — модуль авторизации;
+- `@talanar/contracts/sessions` — модуль игровых сессий мастера.
 
 Backend работает на Node ESM и не умеет запускать `.ts` из соседнего пакета, поэтому оба приложения импортируют уже собранный `dist`.
 
 ## 3. Что лежит в модуле `auth`
 
-| Файл                 | Что экспортирует                                                                 |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `auth.types.ts`      | `AuthUser`, `AuthResponse`                                                       |
-| `auth.constants.ts`  | `AUTH_LOGIN_MIN_LENGTH`, `AUTH_LOGIN_MAX_LENGTH`, `AUTH_LOGIN_PATTERN`, `AUTH_EMAIL_MAX_LENGTH`, `AUTH_PASSWORD_MIN_LENGTH`, `AUTH_PASSWORD_MAX_LENGTH` |
-| `auth.errors.ts`     | `AUTH_ERROR_CODES`, `AUTH_VALIDATION_ERRORS`, `AuthErrorCode`, `AuthErrorResponse`, `AuthValidationError` |
-| `auth.routes.ts`     | `AUTH_CONTROLLER_PATH`, `AUTH_ROUTE_SEGMENTS`, `AUTH_ROUTES`                     |
-| `auth.schemas.ts`    | `authLoginSchema`, `authEmailSchema`, `authPasswordSchema`, `registerRequestSchema`, `loginRequestSchema`, `RegisterRequest`, `LoginRequest` |
+| Файл                | Что экспортирует                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth.types.ts`     | `AuthUser`, `AuthResponse`                                                                                                                              |
+| `auth.constants.ts` | `AUTH_LOGIN_MIN_LENGTH`, `AUTH_LOGIN_MAX_LENGTH`, `AUTH_LOGIN_PATTERN`, `AUTH_EMAIL_MAX_LENGTH`, `AUTH_PASSWORD_MIN_LENGTH`, `AUTH_PASSWORD_MAX_LENGTH` |
+| `auth.errors.ts`    | `AUTH_ERROR_CODES`, `AUTH_VALIDATION_ERRORS`, `AuthErrorCode`, `AuthErrorResponse`, `AuthValidationError`                                               |
+| `auth.routes.ts`    | `AUTH_CONTROLLER_PATH`, `AUTH_ROUTE_SEGMENTS`, `AUTH_ROUTES`                                                                                            |
+| `auth.schemas.ts`   | `authLoginSchema`, `authEmailSchema`, `authPasswordSchema`, `registerRequestSchema`, `loginRequestSchema`, `RegisterRequest`, `LoginRequest`            |
 
 ### Схемы
 
@@ -78,6 +86,18 @@ export type LoginRequest = z.infer<typeof loginRequestSchema>;
 ### Маршруты
 
 `AUTH_CONTROLLER_PATH` и `AUTH_ROUTE_SEGMENTS` используют backend-контроллер (`@Controller`, `@Post`, `@Get`). `AUTH_ROUTES` содержит полные пути вида `/auth/login` и используется frontend.
+
+## 3.1. Модуль `sessions`
+
+`Session` — игровая сессия мастера. Формат пока два значения (`oneShot`, `campaign`), список `SESSION_FORMATS` расширяется без смены типа.
+
+- `createSessionRequestSchema` и `updateSessionRequestSchema` проверяют `format`, `title`, `description`, `maxPlayers`, `plannedSessions`, `startDate` и `endDate`. `maxPlayers` — целое число больше 0. Для `oneShot` поле `plannedSessions` должно быть `null`, для `campaign` — целым числом больше 0. `startDate` обязательна, `endDate` необязательна (`null`); даты в формате `YYYY-MM-DD`, окончание не раньше начала. Тело изменения совпадает с телом создания.
+- `getPlannedSessionsValidationError` — общее правило связи формата и числа встреч для схемы, DTO и backend-сервиса.
+- `getSessionDatesValidationError` — общее правило проверки дат начала и окончания для схемы, DTO и backend-сервиса.
+- `SESSION_ROUTES.list` — `GET` и `POST /sessions` (нужна cookie-сессия), `SESSION_ROUTES.publicList` — публичный `GET /sessions/public`, `SESSION_ROUTES.detail(id)` — `GET` и `PUT /sessions/:id` (нужна cookie-сессия). Изменять сессию может только мастер, который её создал; для чужой или несуществующей сессии `PUT` отвечает `404 SESSION_NOT_FOUND`.
+- `Session` содержит `masterId`, формат, поля формы, даты начала и окончания и `createdAt`/`updatedAt` в ISO-строках.
+- Проверка владельца сущности вынесена в backend-помощник `requireOwnedResource` (`apps/backend/src/common/ownership.ts`): чужая и несуществующая запись дают одинаковую ошибку `404`. Помощник переиспользуется для будущих сущностей.
+- На frontend доступ к частям интерфейса ограничивает `EntityOwnerGuard` (`apps/frontend/src/features/entity-owner-guard`): он сравнивает `ownerId` сущности с id текущего пользователя. Формы создания и редактирования сессии открываются в модальном окне `SessionFormModal`; кнопка редактирования в общем списке показывается через `EntityOwnerGuard`.
 
 ## 4. Backend: DTO остаются, правила общие
 
@@ -122,11 +142,11 @@ login!: string;
 
 Тексты остаются во frontend: `ru.constants.ts` и `en.constants.ts`. Backend хранит свои английские тексты в `auth.validation.ts`.
 
-Остальные формы (`master-session`, `player-character`) пока на yup и своих правилах. Когда для них появится API, их поля можно так же вынести в контракт.
+Форма мастера (`master-session`) использует `zodResolver` и схемы модуля `sessions` из контракта. Форма персонажа (`player-character`) пока работает на yup и локальных правилах: черновик хранится в `localStorage`, API для персонажей ещё нет.
 
 ## 6. Как добавить новый модуль
 
-Например, модуль `sessions`:
+Например, новый модуль домена:
 
 1. Создать `packages/contracts/src/sessions/` с файлами констант, ошибок, маршрутов, схем, типов и `index.ts`.
 2. Добавить подпуть `./sessions` в `exports` файла `packages/contracts/package.json` и реэкспорт в `packages/contracts/src/index.ts`.
