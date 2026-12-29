@@ -10,16 +10,39 @@ type UserRow = {
   createdAt: Date;
 };
 
-type SessionRow = {
+type AuthSessionRow = {
   idHash: string;
   userId: string;
   expiresAt: Date;
   createdAt: Date;
 };
 
+type SessionFormat = "oneShot" | "campaign";
+
+type GameSessionRow = {
+  id: string;
+  masterId: string;
+  format: SessionFormat;
+  title: string;
+  description: string;
+  maxPlayers: number;
+  plannedSessions: number | null;
+  startDate: Date;
+  endDate: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 export const createFakePrisma = () => {
   const users = new Map<string, UserRow>();
-  const sessions = new Map<string, SessionRow>();
+  const authSessions = new Map<string, AuthSessionRow>();
+  const gameSessions = new Map<string, GameSessionRow>();
+  let lastTimestamp = 0;
+
+  const nextTimestamp = (): Date => {
+    lastTimestamp = Math.max(Date.now(), lastTimestamp + 1);
+    return new Date(lastTimestamp);
+  };
 
   const findUser = (where: {
     id?: string;
@@ -97,21 +120,118 @@ export const createFakePrisma = () => {
         create: { login: string; email: string; passwordHash: string };
       }) => findUser(where) ?? createUser(create),
     },
-    session: {
+    authSession: {
       create: async ({
         data,
       }: {
         data: { idHash: string; userId: string; expiresAt: Date };
       }) => {
-        const session: SessionRow = { ...data, createdAt: new Date() };
-        sessions.set(session.idHash, session);
+        const session: AuthSessionRow = { ...data, createdAt: new Date() };
+        authSessions.set(session.idHash, session);
         return session;
       },
       findUnique: async ({ where }: { where: { idHash: string } }) =>
-        sessions.get(where.idHash) ?? null,
+        authSessions.get(where.idHash) ?? null,
       deleteMany: async ({ where }: { where: { idHash: string } }) => {
-        const existed = sessions.delete(where.idHash);
+        const existed = authSessions.delete(where.idHash);
         return { count: existed ? 1 : 0 };
+      },
+    },
+    session: {
+      create: async ({
+        data,
+      }: {
+        data: {
+          masterId: string;
+          format: SessionFormat;
+          title: string;
+          description: string;
+          maxPlayers: number;
+          plannedSessions: number | null;
+          startDate: Date;
+          endDate: Date | null;
+        };
+      }) => {
+        const now = nextTimestamp();
+        const session: GameSessionRow = {
+          id: randomUUID(),
+          ...data,
+          createdAt: now,
+          updatedAt: now,
+        };
+        gameSessions.set(session.id, session);
+        return session;
+      },
+      findMany: async ({
+        where,
+        orderBy,
+      }: {
+        where?: { masterId?: string };
+        orderBy?: { createdAt?: "asc" | "desc"; startDate?: "asc" | "desc" };
+      } = {}): Promise<GameSessionRow[]> => {
+        const sessions = [...gameSessions.values()].filter(
+          (session) =>
+            where?.masterId === undefined ||
+            session.masterId === where.masterId,
+        );
+
+        if (orderBy?.startDate) {
+          const direction = orderBy.startDate === "desc" ? -1 : 1;
+          return sessions.toSorted(
+            (a, b) =>
+              (a.startDate.getTime() - b.startDate.getTime()) * direction,
+          );
+        }
+
+        if (orderBy?.createdAt) {
+          const direction = orderBy.createdAt === "desc" ? -1 : 1;
+          return sessions.toSorted(
+            (a, b) =>
+              (a.createdAt.getTime() - b.createdAt.getTime()) * direction,
+          );
+        }
+
+        return sessions;
+      },
+      findFirst: async ({
+        where,
+      }: {
+        where: { id: string; masterId?: string };
+      }): Promise<GameSessionRow | null> => {
+        const session = gameSessions.get(where.id);
+        return session &&
+          (where.masterId === undefined || session.masterId === where.masterId)
+          ? session
+          : null;
+      },
+      update: async ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: Partial<
+          Omit<GameSessionRow, "id" | "masterId" | "createdAt" | "updatedAt">
+        >;
+      }): Promise<GameSessionRow> => {
+        const existing = gameSessions.get(where.id);
+
+        if (!existing) {
+          throw new Prisma.PrismaClientKnownRequestError(
+            "Record to update not found.",
+            {
+              code: "P2025",
+              clientVersion: "7.10.1",
+            },
+          );
+        }
+
+        const updated: GameSessionRow = {
+          ...existing,
+          ...data,
+          updatedAt: nextTimestamp(),
+        };
+        gameSessions.set(updated.id, updated);
+        return updated;
       },
     },
   };

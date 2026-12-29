@@ -15,7 +15,7 @@ export class SessionService {
     const sessionId = randomBytes(32).toString("base64url");
     const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
 
-    await this.prisma.session.create({
+    await this.prisma.authSession.create({
       data: {
         idHash: hashSessionId(sessionId),
         userId,
@@ -28,14 +28,16 @@ export class SessionService {
 
   async findSession(sessionId: string): Promise<SessionRecord | null> {
     const idHash = hashSessionId(sessionId);
-    const session = await this.prisma.session.findUnique({ where: { idHash } });
+    const session = await this.prisma.authSession.findUnique({
+      where: { idHash },
+    });
 
     if (!session) {
       return null;
     }
 
     if (session.expiresAt.getTime() <= Date.now()) {
-      await this.prisma.session.deleteMany({ where: { idHash } });
+      await this.prisma.authSession.deleteMany({ where: { idHash } });
       return null;
     }
 
@@ -43,7 +45,7 @@ export class SessionService {
   }
 
   async deleteSession(sessionId: string): Promise<void> {
-    await this.prisma.session.deleteMany({
+    await this.prisma.authSession.deleteMany({
       where: { idHash: hashSessionId(sessionId) },
     });
   }

@@ -14,18 +14,27 @@ datasource db {
   provider = "postgresql"
 }
 
+enum SessionFormat {
+  oneShot  @map("one_shot")
+  campaign @map("campaign")
+
+  @@map("session_format")
+}
+
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  login        String    @unique
-  passwordHash String    @map("password_hash")
-  email        String    @unique @map("email")
-  createdAt    DateTime  @default(now()) @map("created_at")
+  id           String        @id @default(uuid()) @db.Uuid
+  login        String        @unique
+  passwordHash String        @map("password_hash")
+  email        String        @unique @map("email")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  authSessions AuthSession[]
   sessions     Session[]
 
   @@map("users")
 }
 
-model Session {
+/// Серверная сессия авторизации: hash от cookie-идентификатора.
+model AuthSession {
   idHash    String   @id @map("id_hash")
   userId    String   @map("user_id") @db.Uuid
   expiresAt DateTime @map("expires_at")
@@ -34,4 +43,23 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+/// Игровая сессия, которую готовит мастер.
+model Session {
+  id              String        @id @default(uuid()) @db.Uuid
+  masterId        String        @map("master_id") @db.Uuid
+  format          SessionFormat
+  title           String
+  description     String        @default("")
+  maxPlayers      Int           @map("max_players")
+  plannedSessions Int?          @map("planned_sessions")
+  startDate       DateTime      @map("start_date") @db.Date
+  endDate         DateTime?     @map("end_date") @db.Date
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  master          User          @relation(fields: [masterId], references: [id], onDelete: Cascade)
+
+  @@index([masterId])
+  @@map("game_sessions")
 }
