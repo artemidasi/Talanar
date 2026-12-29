@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -21,6 +24,7 @@ import type {
 
 import { CurrentUser } from "../auth/decorators/currentUser.decorator.js";
 import { SessionAuthGuard } from "../auth/guards/sessionAuth.guard.js";
+import { AddSessionPlayerDto } from "./dto/addSessionPlayer.dto.js";
 import { CreateSessionDto } from "./dto/createSession.dto.js";
 import { UpdateSessionDto } from "./dto/updateSession.dto.js";
 import { SessionsService } from "./sessions.service.js";
@@ -55,6 +59,15 @@ export class SessionsController {
     return { sessions };
   }
 
+  @Get(SESSION_ROUTE_SEGMENTS.publicDetail)
+  async publicDetail(
+    @Param("id", ParseUUIDPipe) sessionId: string,
+  ): Promise<SessionResponse> {
+    const session = await this.sessionsService.findPublicSession(sessionId);
+
+    return { session };
+  }
+
   @Get(SESSION_ROUTE_SEGMENTS.detail)
   @UseGuards(SessionAuthGuard)
   async detail(
@@ -74,6 +87,32 @@ export class SessionsController {
     @Body() dto: UpdateSessionDto,
   ): Promise<SessionResponse> {
     const session = await this.sessionsService.updateSession(
+      user.id,
+      sessionId,
+      dto,
+    );
+
+    return { session };
+  }
+
+  @Delete(SESSION_ROUTE_SEGMENTS.detail)
+  @UseGuards(SessionAuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @Param("id", ParseUUIDPipe) sessionId: string,
+  ): Promise<void> {
+    await this.sessionsService.deleteSession(user.id, sessionId);
+  }
+
+  @Post(SESSION_ROUTE_SEGMENTS.players)
+  @UseGuards(SessionAuthGuard)
+  async addPlayer(
+    @CurrentUser() user: AuthUser,
+    @Param("id", ParseUUIDPipe) sessionId: string,
+    @Body() dto: AddSessionPlayerDto,
+  ): Promise<SessionResponse> {
+    const session = await this.sessionsService.addPlayer(
       user.id,
       sessionId,
       dto,

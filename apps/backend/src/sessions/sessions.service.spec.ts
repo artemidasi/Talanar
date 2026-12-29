@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from "@nestjs/common";
 
 import { describe, expect, it } from "@jest/globals";
 
@@ -216,5 +220,139 @@ describe("SessionsService", () => {
     const stored = await sessionsService.findSession("master-1", session.id);
     expect(stored.title).toBe("Updated title");
     expect(stored.format).toBe("campaign");
+  });
+
+  it("deletes a session only for its master", async () => {
+    const sessionsService = createSessionsService();
+    const session = await sessionsService.createSession(
+      "master-1",
+      createDto(),
+    );
+
+    await expect(
+      sessionsService.deleteSession("master-2", session.id),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    await sessionsService.deleteSession("master-1", session.id);
+
+    await expect(
+      sessionsService.findSession("master-1", session.id),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it("returns a public session with its players", async () => {
+    const prisma = createFakePrisma();
+    const sessionsService = new SessionsService(
+      prisma as unknown as PrismaService,
+    );
+    const session = await sessionsService.createSession(
+      "master-1",
+      createDto(),
+    );
+
+    const publicSession = await sessionsService.findPublicSession(session.id);
+
+    expect(publicSession.id).toBe(session.id);
+    expect(publicSession.players).toEqual([]);
+
+    await expect(
+      sessionsService.findPublicSession("missing-session"),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it("adds an authorized user to a session as a player", async () => {
+    const prisma = createFakePrisma();
+    const sessionsService = new SessionsService(
+      prisma as unknown as PrismaService,
+    );
+    const master = await prisma.user.upsert({
+      where: { login: "master-1" },
+      update: {},
+      create: {
+        login: "master-1",
+        email: "master-1@example.com",
+        passwordHash: "hash",
+      },
+    });
+    await prisma.user.upsert({
+      where: { login: "player" },
+      update: {},
+      create: {
+        login: "player",
+        email: "player@example.com",
+        passwordHash: "hash",
+      },
+    });
+    const session = await sessionsService.createSession(master.id, createDto());
+
+    const updated = await sessionsService.addPlayer(master.id, session.id, {
+      login: "  Player ",
+    });
+
+    expect(updated.players).toHaveLength(1);
+    expect(updated.players[0]?.login).toBe("player");
+    expect(new Date(updated.players[0]?.joinedAt ?? "").toString()).not.toBe(
+      "Invalid Date",
+    );
+
+    await expect(
+      sessionsService.addPlayer(master.id, session.id, { login: "player" }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(
+      sessionsService.addPlayer(master.id, session.id, { login: "master-1" }),
+    ).rejects.toMatchObject({
+      response: { code: "SESSION_PLAYER_IS_MASTER" },
+    });
+    await expect(
+      sessionsService.addPlayer(master.id, session.id, { login: "unknown" }),
+    ).rejects.toMatchObject({
+      response: { code: "SESSION_PLAYER_NOT_FOUND" },
+    });
+    await expect(
+      sessionsService.addPlayer("other-master", session.id, {
+        login: "player",
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it("rejects adding a player when the session is full", async () => {
+    const prisma = createFakePrisma();
+    const sessionsService = new SessionsService(
+      prisma as unknown as PrismaService,
+    );
+    await prisma.user.upsert({
+      where: { login: "player-one" },
+      update: {},
+      create: {
+        login: "player-one",
+        email: "player-one@example.com",
+        passwordHash: "hash",
+      },
+    });
+    await prisma.user.upsert({
+      where: { login: "player-two" },
+      update: {},
+      create: {
+        login: "player-two",
+        email: "player-two@example.com",
+        passwordHash: "hash",
+      },
+    });
+    const session = await sessionsService.createSession(
+      "master-1",
+      createDto({ maxPlayers: 1 }),
+    );
+
+    await sessionsService.addPlayer("master-1", session.id, {
+      login: "player-one",
+    });
+
+    await expect(
+      sessionsService.addPlayer("master-1", session.id, {
+        login: "player-two",
+      }),
+    ).rejects.toMatchObject({
+      response: { code: "SESSION_PLAYERS_LIMIT_REACHED" },
+    });
   });
 });

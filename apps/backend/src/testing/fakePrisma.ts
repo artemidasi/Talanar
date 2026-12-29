@@ -33,10 +33,18 @@ type GameSessionRow = {
   updatedAt: Date;
 };
 
+type SessionPlayerRow = {
+  id: string;
+  sessionId: string;
+  userId: string;
+  joinedAt: Date;
+};
+
 export const createFakePrisma = () => {
   const users = new Map<string, UserRow>();
   const authSessions = new Map<string, AuthSessionRow>();
   const gameSessions = new Map<string, GameSessionRow>();
+  const sessionPlayers = new Map<string, SessionPlayerRow>();
   let lastTimestamp = 0;
 
   const nextTimestamp = (): Date => {
@@ -99,6 +107,18 @@ export const createFakePrisma = () => {
     return user;
   };
 
+  const withPlayers = (session: GameSessionRow) => ({
+    ...session,
+    players: [...sessionPlayers.values()]
+      .filter((player) => player.sessionId === session.id)
+      .toSorted((a, b) => a.joinedAt.getTime() - b.joinedAt.getTime())
+      .map((player) => ({
+        userId: player.userId,
+        joinedAt: player.joinedAt,
+        user: { login: users.get(player.userId)?.login ?? "" },
+      })),
+  });
+
   return {
     users,
     user: {
@@ -117,6 +137,7 @@ export const createFakePrisma = () => {
         create,
       }: {
         where: { login: string };
+        update?: Record<string, never>;
         create: { login: string; email: string; passwordHash: string };
       }) => findUser(where) ?? createUser(create),
     },
@@ -160,7 +181,7 @@ export const createFakePrisma = () => {
           updatedAt: now,
         };
         gameSessions.set(session.id, session);
-        return session;
+        return withPlayers(session);
       },
       findMany: async ({
         where,
@@ -168,7 +189,7 @@ export const createFakePrisma = () => {
       }: {
         where?: { masterId?: string };
         orderBy?: { createdAt?: "asc" | "desc"; startDate?: "asc" | "desc" };
-      } = {}): Promise<GameSessionRow[]> => {
+      } = {}) => {
         const sessions = [...gameSessions.values()].filter(
           (session) =>
             where?.masterId === undefined ||
@@ -177,32 +198,38 @@ export const createFakePrisma = () => {
 
         if (orderBy?.startDate) {
           const direction = orderBy.startDate === "desc" ? -1 : 1;
-          return sessions.toSorted(
-            (a, b) =>
-              (a.startDate.getTime() - b.startDate.getTime()) * direction,
-          );
+          return sessions
+            .toSorted(
+              (a, b) =>
+                (a.startDate.getTime() - b.startDate.getTime()) * direction,
+            )
+            .map(withPlayers);
         }
 
         if (orderBy?.createdAt) {
           const direction = orderBy.createdAt === "desc" ? -1 : 1;
-          return sessions.toSorted(
-            (a, b) =>
-              (a.createdAt.getTime() - b.createdAt.getTime()) * direction,
-          );
+          return sessions
+            .toSorted(
+              (a, b) =>
+                (a.createdAt.getTime() - b.createdAt.getTime()) * direction,
+            )
+            .map(withPlayers);
         }
 
-        return sessions;
+        return sessions.map(withPlayers);
       },
       findFirst: async ({
         where,
       }: {
         where: { id: string; masterId?: string };
-      }): Promise<GameSessionRow | null> => {
+      }) => {
         const session = gameSessions.get(where.id);
-        return session &&
+        return (
+          (session &&
           (where.masterId === undefined || session.masterId === where.masterId)
-          ? session
-          : null;
+            ? withPlayers(session)
+            : null) ?? null
+        );
       },
       update: async ({
         where,
@@ -212,7 +239,7 @@ export const createFakePrisma = () => {
         data: Partial<
           Omit<GameSessionRow, "id" | "masterId" | "createdAt" | "updatedAt">
         >;
-      }): Promise<GameSessionRow> => {
+      }) => {
         const existing = gameSessions.get(where.id);
 
         if (!existing) {
@@ -231,7 +258,59 @@ export const createFakePrisma = () => {
           updatedAt: nextTimestamp(),
         };
         gameSessions.set(updated.id, updated);
-        return updated;
+        return withPlayers(updated);
+      },
+      delete: async ({ where }: { where: { id: string } }) => {
+        const existing = gameSessions.get(where.id);
+
+        if (!existing) {
+          throw new Prisma.PrismaClientKnownRequestError(
+            "Record to delete does not exist.",
+            {
+              code: "P2025",
+              clientVersion: "7.10.1",
+            },
+          );
+        }
+
+        gameSessions.delete(where.id);
+        for (const player of sessionPlayers.values()) {
+          if (player.sessionId === where.id) {
+            sessionPlayers.delete(player.id);
+          }
+        }
+        return withPlayers(existing);
+      },
+    },
+    sessionPlayer: {
+      create: async ({
+        data,
+      }: {
+        data: { sessionId: string; userId: string };
+      }) => {
+        const exists = [...sessionPlayers.values()].some(
+          (player) =>
+            player.sessionId === data.sessionId &&
+            player.userId === data.userId,
+        );
+
+        if (exists) {
+          throw new Prisma.PrismaClientKnownRequestError(
+            "Unique constraint failed",
+            {
+              code: "P2002",
+              clientVersion: "7.10.1",
+            },
+          );
+        }
+
+        const player: SessionPlayerRow = {
+          id: randomUUID(),
+          ...data,
+          joinedAt: nextTimestamp(),
+        };
+        sessionPlayers.set(player.id, player);
+        return player;
       },
     },
   };

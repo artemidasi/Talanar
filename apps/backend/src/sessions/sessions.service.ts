@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -11,11 +12,20 @@ import {
 } from "@talanar/contracts/sessions";
 import type { Session, SessionFormat } from "@talanar/contracts/sessions";
 
+import { normalizeLogin } from "../auth/auth.utils.js";
 import { requireOwnedResource } from "../common/ownership.js";
+import { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import type { AddSessionPlayerDto } from "./dto/addSessionPlayer.dto.js";
 import type { CreateSessionDto } from "./dto/createSession.dto.js";
 import type { UpdateSessionDto } from "./dto/updateSession.dto.js";
 import { getSessionValidationMessage } from "./sessions.validation.js";
+
+type SessionPlayerRecord = {
+  userId: string;
+  joinedAt: Date;
+  user: { login: string };
+};
 
 type SessionRecord = {
   id: string;
@@ -29,13 +39,28 @@ type SessionRecord = {
   endDate: Date | null;
   createdAt: Date;
   updatedAt: Date;
+  players: SessionPlayerRecord[];
 };
+
+const sessionPlayersInclude = {
+  players: {
+    orderBy: { joinedAt: "asc" },
+    select: {
+      userId: true,
+      joinedAt: true,
+      user: { select: { login: true } },
+    },
+  },
+} satisfies Prisma.SessionInclude;
 
 const toDateOnlyValue = (value: string): Date =>
   new Date(`${value}T00:00:00.000Z`);
 
 const toDateOnlyString = (value: Date): string =>
   value.toISOString().slice(0, 10);
+
+const notFoundError = (code: string, message: string): NotFoundException =>
+  new NotFoundException({ code, message });
 
 @Injectable()
 export class SessionsService {
@@ -65,6 +90,7 @@ export class SessionsService {
         startDate,
         endDate,
       },
+      include: sessionPlayersInclude,
     });
 
     return this.toSession(session);
@@ -74,6 +100,7 @@ export class SessionsService {
     const sessions = await this.prisma.session.findMany({
       where: { masterId },
       orderBy: { createdAt: "desc" },
+      include: sessionPlayersInclude,
     });
 
     return sessions.map((session) => this.toSession(session));
@@ -82,6 +109,7 @@ export class SessionsService {
   async listPublicSessions(): Promise<Session[]> {
     const sessions = await this.prisma.session.findMany({
       orderBy: { startDate: "asc" },
+      include: sessionPlayersInclude,
     });
 
     return sessions.map((session) => this.toSession(session));
@@ -89,6 +117,19 @@ export class SessionsService {
 
   async findSession(masterId: string, sessionId: string): Promise<Session> {
     const session = await this.findOwnedSessionRecord(masterId, sessionId);
+
+    return this.toSession(session);
+  }
+
+  async findPublicSession(sessionId: string): Promise<Session> {
+    const session = await this.prisma.session.findFirst({
+      where: { id: sessionId },
+      include: sessionPlayersInclude,
+    });
+
+    if (!session) {
+      throw notFoundError(SESSION_ERROR_CODES.notFound, "Session not found");
+    }
 
     return this.toSession(session);
   }
@@ -122,9 +163,83 @@ export class SessionsService {
         startDate,
         endDate,
       },
+      include: sessionPlayersInclude,
     });
 
     return this.toSession(session);
+  }
+
+  async deleteSession(masterId: string, sessionId: string): Promise<void> {
+    const session = await this.findOwnedSessionRecord(masterId, sessionId);
+
+    await this.prisma.session.delete({ where: { id: session.id } });
+  }
+
+  async addPlayer(
+    masterId: string,
+    sessionId: string,
+    dto: AddSessionPlayerDto,
+  ): Promise<Session> {
+    const session = await this.findOwnedSessionRecord(masterId, sessionId);
+    const login = normalizeLogin(dto.login);
+    const playerUser = await this.prisma.user.findUnique({ where: { login } });
+
+    if (!playerUser) {
+      throw notFoundError(
+        SESSION_ERROR_CODES.playerNotFound,
+        "Player not found",
+      );
+    }
+
+    if (playerUser.id === masterId) {
+      throw new BadRequestException({
+        code: SESSION_ERROR_CODES.playerIsMaster,
+        message: "Session master cannot join as a player",
+      });
+    }
+
+    if (session.players.some((player) => player.userId === playerUser.id)) {
+      throw this.playerAlreadyJoinedError();
+    }
+
+    if (session.players.length >= session.maxPlayers) {
+      throw new ConflictException({
+        code: SESSION_ERROR_CODES.playersLimitReached,
+        message: "Players limit reached",
+      });
+    }
+
+    try {
+      await this.prisma.sessionPlayer.create({
+        data: {
+          sessionId: session.id,
+          userId: playerUser.id,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw this.playerAlreadyJoinedError();
+      }
+
+      throw error;
+    }
+
+    const updatedSession = await this.findOwnedSessionRecord(
+      masterId,
+      session.id,
+    );
+
+    return this.toSession(updatedSession);
+  }
+
+  private playerAlreadyJoinedError(): ConflictException {
+    return new ConflictException({
+      code: SESSION_ERROR_CODES.playerAlreadyJoined,
+      message: "Player already joined the session",
+    });
   }
 
   private async findOwnedSessionRecord(
@@ -133,17 +248,14 @@ export class SessionsService {
   ): Promise<SessionRecord> {
     const session = await this.prisma.session.findFirst({
       where: { id: sessionId },
+      include: sessionPlayersInclude,
     });
 
     return requireOwnedResource(
       session,
       (record) => record.masterId,
       masterId,
-      () =>
-        new NotFoundException({
-          code: SESSION_ERROR_CODES.notFound,
-          message: "Session not found",
-        }),
+      () => notFoundError(SESSION_ERROR_CODES.notFound, "Session not found"),
     );
   }
 
@@ -206,6 +318,11 @@ export class SessionsService {
       startDate: toDateOnlyString(session.startDate),
       endDate:
         session.endDate === null ? null : toDateOnlyString(session.endDate),
+      players: session.players.map((player) => ({
+        userId: player.userId,
+        login: player.user.login,
+        joinedAt: player.joinedAt.toISOString(),
+      })),
       createdAt: session.createdAt.toISOString(),
       updatedAt: session.updatedAt.toISOString(),
     };

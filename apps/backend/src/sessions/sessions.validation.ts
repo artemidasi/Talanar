@@ -1,5 +1,6 @@
 import {
   SESSION_DESCRIPTION_MAX_LENGTH,
+  SESSION_PLAYER_LOGIN_MAX_LENGTH,
   SESSION_TITLE_MAX_LENGTH,
   SESSION_TITLE_MIN_LENGTH,
 } from "@talanar/contracts/sessions";
@@ -16,6 +17,8 @@ const SESSION_VALIDATION_MESSAGES: Record<SessionValidationError, string> = {
   plannedSessionsNotAllowed:
     "plannedSessions must be null for a one-shot session",
   plannedSessionsRequired: "plannedSessions is required for a campaign",
+  playerLoginMaxLength: `login must be at most ${SESSION_PLAYER_LOGIN_MAX_LENGTH} characters`,
+  playerLoginRequired: "login is required",
   startDateInvalid: "startDate must be a valid date in YYYY-MM-DD format",
   startDateRequired: "startDate is required",
   titleMaxLength: `title must be at most ${SESSION_TITLE_MAX_LENGTH} characters`,

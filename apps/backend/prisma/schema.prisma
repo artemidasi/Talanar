@@ -22,13 +22,14 @@ enum SessionFormat {
 }
 
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
-  login        String        @unique
-  passwordHash String        @map("password_hash")
-  email        String        @unique @map("email")
-  createdAt    DateTime      @default(now()) @map("created_at")
-  authSessions AuthSession[]
-  sessions     Session[]
+  id             String          @id @default(uuid()) @db.Uuid
+  login          String          @unique
+  passwordHash   String          @map("password_hash")
+  email          String          @unique @map("email")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  authSessions   AuthSession[]
+  sessions       Session[]
+  sessionPlayers SessionPlayer[]
 
   @@map("users")
 }
@@ -47,19 +48,34 @@ model AuthSession {
 
 /// Игровая сессия, которую готовит мастер.
 model Session {
-  id              String        @id @default(uuid()) @db.Uuid
-  masterId        String        @map("master_id") @db.Uuid
+  id              String          @id @default(uuid()) @db.Uuid
+  masterId        String          @map("master_id") @db.Uuid
   format          SessionFormat
   title           String
-  description     String        @default("")
-  maxPlayers      Int           @map("max_players")
-  plannedSessions Int?          @map("planned_sessions")
-  startDate       DateTime      @map("start_date") @db.Date
-  endDate         DateTime?     @map("end_date") @db.Date
-  createdAt       DateTime      @default(now()) @map("created_at")
-  updatedAt       DateTime      @updatedAt @map("updated_at")
-  master          User          @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  description     String          @default("")
+  maxPlayers      Int             @map("max_players")
+  plannedSessions Int?            @map("planned_sessions")
+  startDate       DateTime        @map("start_date") @db.Date
+  endDate         DateTime?       @map("end_date") @db.Date
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  master          User            @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  players         SessionPlayer[]
 
   @@index([masterId])
   @@map("game_sessions")
+}
+
+/// Игрок, присоединённый к игровой сессии.
+model SessionPlayer {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @map("session_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  joinedAt  DateTime @default(now()) @map("joined_at")
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([userId])
+  @@map("session_players")
 }

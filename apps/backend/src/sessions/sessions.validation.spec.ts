@@ -1,17 +1,19 @@
 import "reflect-metadata";
 import { describe, expect, it } from "@jest/globals";
 import {
+  addSessionPlayerRequestSchema,
   createSessionRequestSchema,
   updateSessionRequestSchema,
 } from "@talanar/contracts/sessions";
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 
+import { AddSessionPlayerDto } from "./dto/addSessionPlayer.dto.js";
 import { CreateSessionDto } from "./dto/createSession.dto.js";
 import { UpdateSessionDto } from "./dto/updateSession.dto.js";
 
 const isValidDto = async (
-  DtoClass: typeof CreateSessionDto,
+  DtoClass: new () => object,
   payload: Record<string, unknown>,
 ): Promise<boolean> => {
   const errors = await validate(plainToInstance(DtoClass, payload), {
@@ -88,6 +90,28 @@ describe("UpdateSessionDto and contract schema", () => {
     async ({ payload, valid }) => {
       expect(updateSessionRequestSchema.safeParse(payload).success).toBe(valid);
       expect(await isValidDto(UpdateSessionDto, payload)).toBe(valid);
+    },
+  );
+});
+
+describe("AddSessionPlayerDto and contract schema", () => {
+  const playerCases: { payload: Record<string, unknown>; valid: boolean }[] = [
+    { payload: { login: "player" }, valid: true },
+    { payload: { login: "  Player  " }, valid: true },
+    { payload: { login: "" }, valid: false },
+    { payload: { login: "   " }, valid: false },
+    { payload: { login: "a".repeat(33) }, valid: false },
+    { payload: {}, valid: false },
+    { payload: { login: "player", extra: true }, valid: false },
+  ];
+
+  it.each(playerCases)(
+    "keeps DTO and schema in sync for $payload",
+    async ({ payload, valid }) => {
+      expect(addSessionPlayerRequestSchema.safeParse(payload).success).toBe(
+        valid,
+      );
+      expect(await isValidDto(AddSessionPlayerDto, payload)).toBe(valid);
     },
   );
 });
