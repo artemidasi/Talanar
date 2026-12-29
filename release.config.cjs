@@ -18,6 +18,12 @@ const CHANGELOG_TYPES = [
 
 const plugins = [
   [
+    "@semantic-release/commit-analyzer",
+    {
+      preset: "conventionalcommits",
+    },
+  ],
+  [
     "@semantic-release/exec",
     {
       prepareCmd: "node scripts/bump-version.mjs ${nextRelease.version}",
