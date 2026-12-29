@@ -19,6 +19,7 @@
     "@fontsource-variable/lora": "^6.0.0",
     "@fontsource-variable/nunito": "^6.0.0",
     "@hookform/resolvers": "^7.0.22",
+    "@mui/lab": "^9.0.0-beta.11",
     "@mui/material": "^9.6.0",
     "@talanar/contracts": "*",
     "@tanstack/react-query": "^5.108.10",
