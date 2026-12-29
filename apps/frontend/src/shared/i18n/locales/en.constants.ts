@@ -38,6 +38,8 @@ export const en = {
       password: {
         label: "Password",
         placeholder: "Enter your password",
+        show: "Show password",
+        hide: "Hide password",
       },
 
       confirmPassword: {
@@ -227,6 +229,7 @@ export const en = {
     sections: {
       settings: "Account settings",
       adventures: "My adventures",
+      characters: "Characters",
       games: "My games",
     },
     settings: {
@@ -235,12 +238,16 @@ export const en = {
       login: "Login",
       email: "Email",
       registeredAt: "Registration date",
+      edit: "Edit details",
+      editHint: "Editing account details will be available later.",
       logout: "Sign out",
     },
     myAdventures: {
       title: "My adventures",
       lead: "Create a new adventure or campaign and return to the games you have already created.",
       edit: "Edit",
+      delete: "Delete",
+      open: "Open session page",
       create: "Create",
       createdTitle: "Created games",
       empty:
@@ -258,6 +265,19 @@ export const en = {
       currentTitle: "Current adventures",
       currentEmpty: "Active games will appear here when you start playing.",
       joinGame: "Join a game",
+    },
+    characters: {
+      title: "Characters",
+      lead: "Create characters for future adventures and come back to them here.",
+      listTitle: "My characters",
+      create: "Create a character",
+      empty:
+        "You have not created any characters yet. Click “Create a character” to create the first one.",
+      race: "Race",
+      characterClass: "Class",
+      createdAt: "Created",
+      modalTitle: "New character",
+      close: "Close",
     },
     legalNotice:
       "Sections for masters and players are available in the individual version.",
@@ -277,6 +297,53 @@ export const en = {
     startDate: "Start",
     endDate: "End",
     edit: "Edit",
+    delete: "Delete",
+    open: "Open session page",
+  },
+  sessionPage: {
+    back: "Back to adventures",
+    loading: "Loading session...",
+    detailsTitle: "About the session",
+    format: "Format",
+    status: "Status",
+    startDate: "Start date",
+    endDate: "End date",
+    endDateUnset: "No end date",
+    maxPlayers: "Players",
+    plannedSessions: "Sessions",
+    descriptionTitle: "Description",
+    descriptionEmpty: "No description yet.",
+    playersTitle: "Players",
+    playersCount: "{{count}} of {{max}}",
+    playersEmpty: "Nobody has been added to this session yet.",
+    playersLimitReached: "The player limit is reached.",
+    addPlayerTitle: "Add a player",
+    addPlayerHint: "Enter the login of a registered user.",
+    addPlayerLabel: "Player login",
+    addPlayerSubmit: "Add",
+    addPlayerPending: "Adding...",
+    joinedAt: "Joined",
+    upcomingTitle: "Room for new sections",
+    upcomingText:
+      "Materials, schedule, and master notes will appear here later.",
+    edit: "Edit",
+    delete: "Delete",
+  },
+  notifications: {
+    session: {
+      created: "Session created.",
+      updated: "Changes saved.",
+      deleted: "Session deleted.",
+      playerAdded: "Player added to the session.",
+    },
+    auth: {
+      loggedIn: "You are signed in.",
+      registered: "Account created.",
+      loggedOut: "You are signed out.",
+    },
+    character: {
+      created: "Character created.",
+    },
   },
   legal: {
     eyebrow: "Legal entities",
@@ -347,6 +414,12 @@ export const en = {
         "A one-shot adventure does not have a number of sessions.",
       plannedSessionsRequired:
         "Enter the number of sessions for a full campaign.",
+      playerAlreadyJoined: "This player is already in the session.",
+      playerIsMaster: "The master cannot add themselves as a player.",
+      playerLoginMaxLength: "The login must be no longer than 32 characters.",
+      playerLoginRequired: "Enter the player login.",
+      playerNotFound: "No user with this login was found.",
+      playersLimitReached: "The player limit for the session is reached.",
       notFound: "Session not found.",
       validationError: "Check that the fields are filled in correctly.",
       unauthorized: "You need to sign in.",
@@ -361,17 +434,11 @@ export const en = {
       editTitle: "Edit session",
       close: "Close",
     },
-    success: {
-      eyebrow: "Session created",
-      title: "Session draft is ready",
-      format: "Format",
-      players: "Players",
-      plannedSessions: "Sessions",
-      startDate: "Start",
-      endDate: "End",
-      oneShotFormat: "One-shot",
-      campaignFormat: "Campaign",
-      createAnother: "Create another",
+    deleteDialog: {
+      title: "Delete the session?",
+      text: "The session “{{title}}” and its players will be deleted. This action cannot be undone.",
+      confirm: "Delete",
+      cancel: "Cancel",
     },
   },
   playerCharacter: {

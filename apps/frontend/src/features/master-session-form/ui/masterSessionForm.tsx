@@ -14,11 +14,11 @@ import {
 } from "@mui/material";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useSnackbar } from "notistack";
 
 import {
   SESSION_ERROR_MESSAGES,
   SESSION_FORMATS,
-  formatSessionDate,
   getSessionErrorCode,
   getSessionValidationMessageKey,
   isSessionFormat,
@@ -30,7 +30,7 @@ import {
 import type { MasterSessionFormValues, Session } from "@/entities/session";
 
 import { useTranslation } from "@/shared/i18n";
-import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
+import { BORDER_COLORS, RADII } from "@/shared/theme";
 
 import { INITIAL_MASTER_SESSION_FORM_VALUES } from "./masterSessionForm.constants";
 import { masterSessionSchema } from "./masterSessionForm.utils";
@@ -57,19 +57,18 @@ export const MasterSessionFormComponent: React.FC<MasterSessionFormProps> = ({
   onSuccess,
   onCancel,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { enqueueSnackbar } = useSnackbar();
 
   const createSessionMutation = useCreateSession();
   const updateSessionMutation = useUpdateSession();
   const activeMutation = session
     ? updateSessionMutation
     : createSessionMutation;
-  const createdSession = createSessionMutation.data?.session ?? null;
 
   const {
     control,
     handleSubmit,
-    reset,
     setValue,
     formState: { errors },
   } = useForm<MasterSessionFormValues>({
@@ -96,6 +95,9 @@ export const MasterSessionFormComponent: React.FC<MasterSessionFormProps> = ({
         { sessionId: session.id, payload },
         {
           onSuccess: ({ session: updatedSession }) => {
+            enqueueSnackbar(t("notifications.session.updated"), {
+              variant: "success",
+            });
             onSuccess?.(updatedSession);
           },
         },
@@ -103,153 +105,19 @@ export const MasterSessionFormComponent: React.FC<MasterSessionFormProps> = ({
       return;
     }
 
-    createSessionMutation.mutate(payload);
+    createSessionMutation.mutate(payload, {
+      onSuccess: ({ session: createdSession }) => {
+        enqueueSnackbar(t("notifications.session.created"), {
+          variant: "success",
+        });
+        onSuccess?.(createdSession);
+      },
+    });
   });
 
   const sessionError = activeMutation.error
     ? getSessionErrorCode(activeMutation.error)
     : null;
-
-  const handleCreateAnother = (): void => {
-    reset(INITIAL_MASTER_SESSION_FORM_VALUES);
-    createSessionMutation.reset();
-  };
-
-  if (!session && createdSession) {
-    const formatTitle = t(
-      `masterSession.formats.${createdSession.format}.title`,
-    );
-
-    return (
-      <Box
-        component="section"
-        aria-labelledby="master-session-success-title"
-        sx={{
-          maxWidth: "100%",
-          p: 2,
-          border: `1px solid ${BORDER_COLORS.accent}`,
-          borderRadius: `${RADII.xl}px`,
-          background: SURFACE_COLORS.glass,
-          display: "grid",
-          gap: 1.5,
-        }}
-      >
-        <Typography variant="overline" component="p" color="primary.light">
-          {t("masterSession.success.eyebrow")}
-        </Typography>
-
-        <Typography id="master-session-success-title" variant="h3">
-          {t("masterSession.success.title")}
-        </Typography>
-
-        <Typography variant="h3">{createdSession.title}</Typography>
-        {createdSession.description && (
-          <Typography color="text.secondary">
-            {createdSession.description}
-          </Typography>
-        )}
-        <Stack
-          component="dl"
-          spacing={1}
-          sx={{ m: 0, display: "grid", gap: 1 }}
-        >
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 2,
-              flexWrap: "wrap",
-            }}
-          >
-            <Typography component="dt" color="text.secondary">
-              {t("masterSession.success.format")}
-            </Typography>
-
-            <Typography component="dd" sx={{ m: 0 }}>
-              {formatTitle}
-            </Typography>
-          </Box>
-
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 2,
-              flexWrap: "wrap",
-            }}
-          >
-            <Typography component="dt" color="text.secondary">
-              {t("masterSession.success.players")}
-            </Typography>
-
-            <Typography component="dd" sx={{ m: 0 }}>
-              {createdSession.maxPlayers}
-            </Typography>
-          </Box>
-          {createdSession.plannedSessions !== null && (
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 2,
-                flexWrap: "wrap",
-              }}
-            >
-              <Typography component="dt" color="text.secondary">
-                {t("masterSession.success.plannedSessions")}
-              </Typography>
-
-              <Typography component="dd" sx={{ m: 0 }}>
-                {createdSession.plannedSessions}
-              </Typography>
-            </Box>
-          )}
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 2,
-              flexWrap: "wrap",
-            }}
-          >
-            <Typography component="dt" color="text.secondary">
-              {t("masterSession.success.startDate")}
-            </Typography>
-
-            <Typography component="dd" sx={{ m: 0 }}>
-              {formatSessionDate(createdSession.startDate, i18n.language)}
-            </Typography>
-          </Box>
-          {createdSession.endDate !== null && (
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 2,
-                flexWrap: "wrap",
-              }}
-            >
-              <Typography component="dt" color="text.secondary">
-                {t("masterSession.success.endDate")}
-              </Typography>
-
-              <Typography component="dd" sx={{ m: 0 }}>
-                {formatSessionDate(createdSession.endDate, i18n.language)}
-              </Typography>
-            </Box>
-          )}
-        </Stack>
-
-        <Button
-          variant="outlined"
-          onClick={handleCreateAnother}
-          sx={{ justifySelf: "start" }}
-        >
-          {t("masterSession.success.createAnother")}
-        </Button>
-      </Box>
-    );
-  }
 
   return (
     <Box

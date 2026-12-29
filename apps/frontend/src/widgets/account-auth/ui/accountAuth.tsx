@@ -17,6 +17,7 @@ import type { AccountAuthMode } from "../model/accountAuth.types";
 
 export const AccountAuthComponent: React.FC = () => {
   const { t } = useTranslation();
+
   const [searchParams, setSearchParams] = useSearchParams();
 
   const mode: AccountAuthMode =

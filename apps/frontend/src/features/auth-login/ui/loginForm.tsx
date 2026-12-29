@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useSnackbar } from "notistack";
 
 import {
   AUTH_ERROR_MESSAGES,
@@ -23,6 +24,7 @@ import {
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
+import { PasswordField } from "@/shared/ui";
 
 import { INITIAL_LOGIN_FORM_VALUES } from "./loginForm.constants";
 import type { LoginFormValues } from "./loginForm.types";
@@ -30,7 +32,10 @@ import { loginFormSchema } from "./loginForm.utils";
 
 export const LoginFormComponent: React.FC = () => {
   const { t } = useTranslation();
+  const { enqueueSnackbar } = useSnackbar();
+
   const loginMutation = useLogin();
+
   const {
     control,
     handleSubmit,
@@ -45,7 +50,13 @@ export const LoginFormComponent: React.FC = () => {
     : null;
 
   const submitForm = handleSubmit((values): void => {
-    loginMutation.mutate(values);
+    loginMutation.mutate(values, {
+      onSuccess: () => {
+        enqueueSnackbar(t("notifications.auth.loggedIn"), {
+          variant: "success",
+        });
+      },
+    });
   });
 
   return (
@@ -97,11 +108,10 @@ export const LoginFormComponent: React.FC = () => {
         control={control}
         name="password"
         render={({ field }) => (
-          <TextField
+          <PasswordField
             {...field}
             fullWidth
             required
-            type="password"
             autoComplete="current-password"
             label={t("auth.fields.password.label")}
             placeholder={t("auth.fields.password.placeholder")}
@@ -111,6 +121,8 @@ export const LoginFormComponent: React.FC = () => {
                 ? t(getAuthValidationMessageKey(errors.password.message))
                 : undefined
             }
+            showPasswordLabel={t("auth.fields.password.show")}
+            hidePasswordLabel={t("auth.fields.password.hide")}
           />
         )}
       />
@@ -118,7 +130,6 @@ export const LoginFormComponent: React.FC = () => {
       <Button
         type="submit"
         variant="contained"
-        size="large"
         disabled={loginMutation.isPending}
         sx={{ justifySelf: "start" }}
       >

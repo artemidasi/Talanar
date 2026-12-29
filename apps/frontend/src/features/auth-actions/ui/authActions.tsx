@@ -36,9 +36,9 @@ export const AuthActionsComponent: React.FC = () => {
       >
         <Avatar
           sx={{
-            width: 28,
-            height: 28,
-            fontSize: 14,
+            width: 24,
+            height: 24,
+            fontSize: 12,
             fontWeight: 700,
             bgcolor: "primary.main",
             color: "primary.contrastText",

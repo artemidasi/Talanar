@@ -40,6 +40,7 @@ export const AboutPageComponent: React.FC = observer(() => {
             <AboutProjectSection />
 
             <FormatsSection />
+
             {isAuthenticated && (
               <>
                 <SessionStartSection />

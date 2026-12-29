@@ -40,10 +40,10 @@ const themeOptions: ThemeOptions = {
       disabled: SILVER[600],
     },
     divider: BORDER_COLORS.subtle,
-    success: { main: SEMANTIC_COLORS.success, contrastText: NEUTRAL[950] },
+    success: { main: SEMANTIC_COLORS.success, contrastText: NEUTRAL[0] },
     warning: { main: SEMANTIC_COLORS.warning, contrastText: NEUTRAL[950] },
-    error: { main: SEMANTIC_COLORS.error, contrastText: NEUTRAL[950] },
-    info: { main: SEMANTIC_COLORS.info, contrastText: NEUTRAL[950] },
+    error: { main: SEMANTIC_COLORS.error, contrastText: NEUTRAL[0] },
+    info: { main: SEMANTIC_COLORS.info, contrastText: NEUTRAL[0] },
   },
   typography: {
     fontFamily: FONT_FAMILIES.body,
@@ -139,12 +139,16 @@ const themeOptions: ThemeOptions = {
     MuiButton: {
       defaultProps: {
         disableElevation: true,
+        size: "small",
       },
       styleOverrides: {
         root: {
           borderRadius: RADII.pill,
-          paddingInline: 20,
-          paddingBlock: 10,
+          minHeight: 30,
+          paddingInline: 12,
+          paddingBlock: 5,
+          fontSize: "0.78rem",
+          lineHeight: 1.4,
           transition: `color ${TRANSITIONS.fast}, background-color ${TRANSITIONS.fast}, border-color ${TRANSITIONS.fast}, box-shadow ${TRANSITIONS.fast}`,
         },
         contained: {
@@ -192,9 +196,9 @@ const themeOptions: ThemeOptions = {
     MuiToggleButton: {
       styleOverrides: {
         root: {
-          padding: "6px 12px",
+          padding: "4px 10px",
           color: SILVER[300],
-          fontSize: "0.75rem",
+          fontSize: "0.72rem",
           fontWeight: 600,
           lineHeight: 1.2,
           textTransform: "none",

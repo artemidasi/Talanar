@@ -8,12 +8,13 @@ import type { AuthUser } from "@/entities/auth";
 import { authKeys } from "@/entities/auth";
 
 import { createQueryClient } from "@/shared/query";
+import { NotificationsProvider } from "@/shared/ui";
 
 type RenderWithQueryOptions = {
   user?: AuthUser | null;
 };
 
-/** Рендерит компонент с QueryClient и заданным состоянием текущего пользователя. */
+/** Рендерит компонент с QueryClient, уведомлениями и текущим пользователем. */
 export const renderWithQuery = (
   ui: React.ReactElement,
   { user = null }: RenderWithQueryOptions = {},
@@ -23,6 +24,8 @@ export const renderWithQuery = (
   queryClient.setQueryData(authKeys.me(), user);
 
   return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+    <QueryClientProvider client={queryClient}>
+      <NotificationsProvider>{ui}</NotificationsProvider>
+    </QueryClientProvider>,
   );
 };

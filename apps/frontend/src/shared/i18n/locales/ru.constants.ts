@@ -36,6 +36,8 @@ export const ru = {
       password: {
         label: "Пароль",
         placeholder: "Введите пароль",
+        show: "Показать пароль",
+        hide: "Скрыть пароль",
       },
 
       confirmPassword: {
@@ -228,6 +230,7 @@ export const ru = {
     sections: {
       settings: "Настройки аккаунта",
       adventures: "Мои приключения",
+      characters: "Персонажи",
       games: "Мои игры",
     },
     settings: {
@@ -236,12 +239,16 @@ export const ru = {
       login: "Логин",
       email: "Почта",
       registeredAt: "Дата регистрации",
+      edit: "Редактировать данные",
+      editHint: "Изменение данных аккаунта появится позже.",
       logout: "Выйти",
     },
     myAdventures: {
       title: "Мои приключения",
       lead: "Создайте новое приключение или сценарий и возвращайтесь к уже созданным играм.",
       edit: "Редактировать",
+      delete: "Удалить",
+      open: "Открыть страницу сессии",
       create: "Создать",
       createdTitle: "Созданные игры",
       empty:
@@ -259,6 +266,19 @@ export const ru = {
       currentTitle: "Текущие приключения",
       currentEmpty: "Активные игры появятся здесь, когда вы начнёте играть.",
       joinGame: "Присоединиться к игре",
+    },
+    characters: {
+      title: "Персонажи",
+      lead: "Создавайте персонажей для будущих приключений и возвращайтесь к ним здесь.",
+      listTitle: "Мои персонажи",
+      create: "Создать персонажа",
+      empty:
+        "Вы пока не создали ни одного персонажа. Нажмите «Создать персонажа», чтобы создать первого.",
+      race: "Раса",
+      characterClass: "Класс",
+      createdAt: "Создан",
+      modalTitle: "Новый персонаж",
+      close: "Закрыть",
     },
     legalNotice:
       "Разделы для мастеров и игроков доступны в версии для частных лиц.",
@@ -278,6 +298,53 @@ export const ru = {
     startDate: "Начало",
     endDate: "Окончание",
     edit: "Редактировать",
+    delete: "Удалить",
+    open: "Открыть страницу сессии",
+  },
+  sessionPage: {
+    back: "К приключениям",
+    loading: "Загружаем сессию...",
+    detailsTitle: "О сессии",
+    format: "Формат",
+    status: "Статус",
+    startDate: "Дата начала",
+    endDate: "Дата окончания",
+    endDateUnset: "Без окончания",
+    maxPlayers: "Игроков",
+    plannedSessions: "Встреч",
+    descriptionTitle: "Описание",
+    descriptionEmpty: "Описание пока не добавлено.",
+    playersTitle: "Игроки",
+    playersCount: "{{count}} из {{max}}",
+    playersEmpty: "К этой сессии пока никого не добавили.",
+    playersLimitReached: "Достигнут лимит игроков.",
+    addPlayerTitle: "Добавить игрока",
+    addPlayerHint: "Введите логин зарегистрированного пользователя.",
+    addPlayerLabel: "Логин игрока",
+    addPlayerSubmit: "Добавить",
+    addPlayerPending: "Добавляем...",
+    joinedAt: "Присоединился",
+    upcomingTitle: "Место для новых разделов",
+    upcomingText:
+      "Здесь позже появятся материалы, расписание и заметки мастера.",
+    edit: "Редактировать",
+    delete: "Удалить",
+  },
+  notifications: {
+    session: {
+      created: "Сессия создана.",
+      updated: "Изменения сохранены.",
+      deleted: "Сессия удалена.",
+      playerAdded: "Игрок добавлен к сессии.",
+    },
+    auth: {
+      loggedIn: "Вы вошли в аккаунт.",
+      registered: "Аккаунт создан.",
+      loggedOut: "Вы вышли из аккаунта.",
+    },
+    character: {
+      created: "Персонаж создан.",
+    },
   },
   legal: {
     eyebrow: "Юридическим лицам",
@@ -347,6 +414,12 @@ export const ru = {
         "Для отдельного приключения количество встреч не указывается.",
       plannedSessionsRequired:
         "Укажите количество встреч для полноценного сценария.",
+      playerAlreadyJoined: "Этот игрок уже добавлен к сессии.",
+      playerIsMaster: "Мастер не может добавить себя как игрока.",
+      playerLoginMaxLength: "Логин должен быть не длиннее 32 символов.",
+      playerLoginRequired: "Укажите логин игрока.",
+      playerNotFound: "Пользователь с таким логином не найден.",
+      playersLimitReached: "Достигнут лимит игроков для сессии.",
       notFound: "Сессия не найдена.",
       validationError: "Проверьте правильность заполнения полей.",
       unauthorized: "Нужно войти в аккаунт.",
@@ -361,17 +434,11 @@ export const ru = {
       editTitle: "Редактирование сессии",
       close: "Закрыть",
     },
-    success: {
-      eyebrow: "Сессия создана",
-      title: "Черновик сессии готов",
-      format: "Формат",
-      players: "Игроков",
-      plannedSessions: "Встреч",
-      startDate: "Начало",
-      endDate: "Окончание",
-      oneShotFormat: "Ваншот",
-      campaignFormat: "Кампейн",
-      createAnother: "Создать ещё одну",
+    deleteDialog: {
+      title: "Удалить сессию?",
+      text: "Сессия «{{title}}» и её игроки будут удалены. Это действие нельзя отменить.",
+      confirm: "Удалить",
+      cancel: "Отмена",
     },
   },
   playerCharacter: {

@@ -13,6 +13,7 @@ import {
 import { observer } from "mobx-react-lite";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useSnackbar } from "notistack";
 
 import {
   CHARACTER_CLASSES,
@@ -34,9 +35,13 @@ import { playerCharacterSchema } from "./playerCharacterForm.utils";
 
 export const PlayerCharacterFormComponent: React.FC = observer(() => {
   const { t } = useTranslation();
+  const { enqueueSnackbar } = useSnackbar();
+
   const store = useCharacterStore();
+
   const [createdCharacter, setCreatedCharacter] =
     React.useState<PlayerCharacterDraft | null>(null);
+
   const {
     control,
     handleSubmit,
@@ -49,6 +54,9 @@ export const PlayerCharacterFormComponent: React.FC = observer(() => {
 
   const submitForm = handleSubmit((values): void => {
     setCreatedCharacter(store.addCharacter(values));
+    enqueueSnackbar(t("notifications.character.created"), {
+      variant: "success",
+    });
   });
 
   const handleCreateAnother = (): void => {
@@ -277,12 +285,7 @@ export const PlayerCharacterFormComponent: React.FC = observer(() => {
         )}
       />
 
-      <Button
-        type="submit"
-        variant="contained"
-        size="large"
-        sx={{ justifySelf: "start" }}
-      >
+      <Button type="submit" variant="contained" sx={{ justifySelf: "start" }}>
         {t("playerCharacter.submit")}
       </Button>
     </Box>

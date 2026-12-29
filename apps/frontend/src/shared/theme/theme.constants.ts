@@ -41,6 +41,10 @@ export const ACTION_COLORS = {
   closeSoft: "rgba(229, 107, 107, 0.12)",
   closeBorder: "rgba(229, 107, 107, 0.4)",
   closeHover: "rgba(229, 107, 107, 0.22)",
+  view: "#C9A227",
+  viewSoft: "rgba(201, 162, 39, 0.12)",
+  viewBorder: "rgba(201, 162, 39, 0.4)",
+  viewHover: "rgba(201, 162, 39, 0.22)",
 } as const;
 
 export const SURFACE_COLORS = {

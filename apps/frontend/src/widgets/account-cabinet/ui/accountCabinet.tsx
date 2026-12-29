@@ -20,7 +20,9 @@ import { AccountSectionContentComponent } from "./accountSectionContent";
 
 export const AccountCabinetComponent: React.FC = observer(() => {
   const { t } = useTranslation();
+
   const { audience } = useAudience();
+
   const { hash } = useLocation();
   const navigate = useNavigate();
 
@@ -29,6 +31,7 @@ export const AccountCabinetComponent: React.FC = observer(() => {
       !section.feature || hasAudienceFeature(audience, section.feature),
   );
   const requestedId = hash.replace(/^#/, "");
+
   const activeSection =
     visibleSections.find((section) => section.id === requestedId) ??
     visibleSections.find(

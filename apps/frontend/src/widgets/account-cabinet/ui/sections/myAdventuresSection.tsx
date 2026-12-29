@@ -1,32 +1,66 @@
 import * as React from "react";
 
-import { Alert, Box, Button, Typography } from "@mui/material";
+import { Alert, Box, Button, Tab, Tabs, Typography } from "@mui/material";
 
+import { DeleteSessionDialog } from "@/features/delete-session";
 import { SessionFormModal } from "@/features/master-session-form";
 
 import {
   SESSION_ERROR_MESSAGES,
+  SESSION_STATUSES,
+  SessionCardComponent,
+  SessionCardsGridComponent,
   formatSessionDate,
   getSessionErrorCode,
+  groupSessionsByStatus,
   useSessions,
 } from "@/entities/session";
+import type { SessionCardMetaItem, SessionStatus } from "@/entities/session";
 
+import { getSessionDetailPath } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
-import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
-import { EditIconButton } from "@/shared/ui";
+import { DeleteIconButton, EditIconButton, ViewIconButton } from "@/shared/ui";
 
 import { ACCOUNT_SECTION_IDS } from "../../model/account.constants";
 
+const ADVENTURE_STATUS_TABS: readonly SessionStatus[] = [
+  "ongoing",
+  "recruiting",
+  "finished",
+];
+
 export const MyAdventuresSectionComponent: React.FC = () => {
   const { t, i18n } = useTranslation();
+
   const sessionsQuery = useSessions();
   const sessions = sessionsQuery.data ?? [];
+  const groupedSessions = React.useMemo(
+    () => groupSessionsByStatus(sessions),
+    [sessions],
+  );
+
+  const [selectedStatus, setSelectedStatus] =
+    React.useState<SessionStatus | null>(null);
+  const activeStatus =
+    selectedStatus ??
+    ADVENTURE_STATUS_TABS.find(
+      (status) => groupedSessions[status].length > 0,
+    ) ??
+    "ongoing";
+  const activeSessions = groupedSessions[activeStatus];
+
   const [isModalOpen, setModalOpen] = React.useState(false);
   const [editingSessionId, setEditingSessionId] = React.useState<string | null>(
     null,
   );
+  const [deletingSessionId, setDeletingSessionId] = React.useState<
+    string | null
+  >(null);
+
   const editingSession =
     sessions.find((session) => session.id === editingSessionId) ?? null;
+  const deletingSession =
+    sessions.find((session) => session.id === deletingSessionId) ?? null;
 
   const openCreateModal = (): void => {
     setEditingSessionId(null);
@@ -43,10 +77,46 @@ export const MyAdventuresSectionComponent: React.FC = () => {
     setEditingSessionId(null);
   };
 
+  const getMetaItems = (
+    session: (typeof sessions)[number],
+  ): SessionCardMetaItem[] => {
+    const items: SessionCardMetaItem[] = [
+      {
+        label: t("account.myAdventures.format"),
+        value: t(`masterSession.formats.${session.format}.title`),
+      },
+      {
+        label: t("account.myAdventures.players"),
+        value: session.maxPlayers,
+      },
+    ];
+
+    if (session.plannedSessions !== null) {
+      items.push({
+        label: t("account.myAdventures.plannedSessions"),
+        value: session.plannedSessions,
+      });
+    }
+
+    items.push({
+      label: t("account.myAdventures.startDate"),
+      value: formatSessionDate(session.startDate, i18n.language),
+    });
+
+    if (session.endDate !== null) {
+      items.push({
+        label: t("account.myAdventures.endDate"),
+        value: formatSessionDate(session.endDate, i18n.language),
+      });
+    }
+
+    return items;
+  };
+
   const titleId = `account-${ACCOUNT_SECTION_IDS.adventures}-title`;
 
   return (
-    <Box sx={{ display: "grid", gap: 2 }}>
+    <Box sx={{ display: "grid", gap: 2, minWidth: 0 }}>
       <Typography id={titleId} variant="h2">
         {t("account.myAdventures.title")}
       </Typography>
@@ -93,143 +163,82 @@ export const MyAdventuresSectionComponent: React.FC = () => {
       )}
 
       {sessionsQuery.isSuccess && sessions.length > 0 && (
-        <Box
-          component="ul"
-          sx={{
-            m: 0,
-            p: 0,
-            listStyle: "none",
-            display: "grid",
-            gap: 2,
-            maxWidth: 760,
-          }}
-        >
-          {sessions.map((session) => (
-            <Box
-              component="li"
-              key={session.id}
-              sx={{
-                p: { xs: 1.5, md: 2 },
-                display: "grid",
-                gap: 1,
-                border: `1px solid ${BORDER_COLORS.subtle}`,
-                borderRadius: `${RADII.xl}px`,
-                background: SURFACE_COLORS.glass,
-              }}
-            >
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  justifyContent: "space-between",
-                  gap: 1,
-                }}
-              >
-                <Typography variant="h4" sx={{ minWidth: 0 }}>
-                  {session.title}
-                </Typography>
+        <>
+          <Tabs
+            value={activeStatus}
+            onChange={(_event, value: SessionStatus) => {
+              if (SESSION_STATUSES.includes(value)) {
+                setSelectedStatus(value);
+              }
+            }}
+            aria-label={t("adventures.tabs.label")}
+            variant="scrollable"
+            allowScrollButtonsMobile
+            sx={{ alignSelf: "flex-start", maxWidth: "100%" }}
+          >
+            {ADVENTURE_STATUS_TABS.map((status) => (
+              <Tab
+                key={status}
+                value={status}
+                label={t(`adventures.tabs.${status}`)}
+              />
+            ))}
+          </Tabs>
 
-                <EditIconButton
-                  ariaLabel={t("account.myAdventures.edit")}
-                  title={t("account.myAdventures.edit")}
-                  onClick={() => openEditModal(session.id)}
-                />
-              </Box>
-              {session.description && (
-                <Typography color="text.secondary">
-                  {session.description}
-                </Typography>
-              )}
-              <Box
-                component="dl"
-                sx={{
-                  m: 0,
-                  mt: 1,
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 2,
-                }}
-              >
-                <Box>
-                  <Typography
-                    component="dt"
-                    variant="body2"
-                    color="text.secondary"
-                  >
-                    {t("account.myAdventures.format")}
-                  </Typography>
+          {activeSessions.length === 0 ? (
+            <Typography color="text.secondary">
+              {t("adventures.emptyStatus")}
+            </Typography>
+          ) : (
+            <SessionCardsGridComponent>
+              {activeSessions.map((session) => (
+                <Box
+                  component="li"
+                  key={session.id}
+                  sx={{ minWidth: 0, display: "flex" }}
+                >
+                  <SessionCardComponent
+                    title={session.title}
+                    titleVariant="h4"
+                    meta={getMetaItems(session)}
+                    actions={
+                      <>
+                        <ViewIconButton
+                          ariaLabel={t("account.myAdventures.open")}
+                          title={t("account.myAdventures.open")}
+                          to={getSessionDetailPath(session.id)}
+                        />
 
-                  <Typography component="dd" sx={{ m: 0 }}>
-                    {t(`masterSession.formats.${session.format}.title`)}
-                  </Typography>
+                        <EditIconButton
+                          ariaLabel={t("account.myAdventures.edit")}
+                          title={t("account.myAdventures.edit")}
+                          onClick={() => openEditModal(session.id)}
+                        />
+
+                        <DeleteIconButton
+                          ariaLabel={t("account.myAdventures.delete")}
+                          title={t("account.myAdventures.delete")}
+                          onClick={() => setDeletingSessionId(session.id)}
+                        />
+                      </>
+                    }
+                  />
                 </Box>
-
-                <Box>
-                  <Typography
-                    component="dt"
-                    variant="body2"
-                    color="text.secondary"
-                  >
-                    {t("account.myAdventures.players")}
-                  </Typography>
-
-                  <Typography component="dd" sx={{ m: 0 }}>
-                    {session.maxPlayers}
-                  </Typography>
-                </Box>
-                {session.plannedSessions !== null && (
-                  <Box>
-                    <Typography
-                      component="dt"
-                      variant="body2"
-                      color="text.secondary"
-                    >
-                      {t("account.myAdventures.plannedSessions")}
-                    </Typography>
-
-                    <Typography component="dd" sx={{ m: 0 }}>
-                      {session.plannedSessions}
-                    </Typography>
-                  </Box>
-                )}
-                <Box>
-                  <Typography
-                    component="dt"
-                    variant="body2"
-                    color="text.secondary"
-                  >
-                    {t("account.myAdventures.startDate")}
-                  </Typography>
-
-                  <Typography component="dd" sx={{ m: 0 }}>
-                    {formatSessionDate(session.startDate, i18n.language)}
-                  </Typography>
-                </Box>
-                {session.endDate !== null && (
-                  <Box>
-                    <Typography
-                      component="dt"
-                      variant="body2"
-                      color="text.secondary"
-                    >
-                      {t("account.myAdventures.endDate")}
-                    </Typography>
-
-                    <Typography component="dd" sx={{ m: 0 }}>
-                      {formatSessionDate(session.endDate, i18n.language)}
-                    </Typography>
-                  </Box>
-                )}
-              </Box>
-            </Box>
-          ))}
-        </Box>
+              ))}
+            </SessionCardsGridComponent>
+          )}
+        </>
       )}
 
       <SessionFormModal
         open={isModalOpen}
         session={editingSession}
         onClose={closeModal}
+      />
+
+      <DeleteSessionDialog
+        session={deletingSession}
+        onClose={() => setDeletingSessionId(null)}
       />
     </Box>
   );

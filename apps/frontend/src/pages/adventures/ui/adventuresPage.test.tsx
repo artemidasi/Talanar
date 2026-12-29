@@ -16,6 +16,7 @@ const baseSession = {
   description: "",
   maxPlayers: 4,
   plannedSessions: null,
+  players: [],
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
 };
@@ -140,6 +141,21 @@ describe("AdventuresPage", () => {
         name: "Редактировать",
       }),
     ).toBeNull();
+    expect(
+      within(ownCard as HTMLElement)
+        .getByRole("link", {
+          name: "Открыть страницу сессии",
+        })
+        .getAttribute("href"),
+    ).toBe("/adventures/session-1");
+    expect(
+      within(otherCard as HTMLElement)
+        .getByRole("link", {
+          name: "Открыть страницу сессии",
+        })
+        .getAttribute("href"),
+    ).toBe("/adventures/session-2");
+    expect(within(ownCard as HTMLElement).queryByText("Описание")).toBeNull();
   });
 
   it("opens the recruiting tab from the status query param", async () => {

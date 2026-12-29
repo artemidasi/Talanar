@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useSnackbar } from "notistack";
 
 import {
   AUTH_ERROR_MESSAGES,
@@ -23,6 +24,7 @@ import {
 import { ROUTES } from "@/shared/config";
 import { useTranslation } from "@/shared/i18n";
 import { BORDER_COLORS, RADII, SURFACE_COLORS } from "@/shared/theme";
+import { PasswordField } from "@/shared/ui";
 
 import { INITIAL_REGISTER_FORM_VALUES } from "./registerForm.constants";
 import type { RegisterFormValues } from "./registerForm.types";
@@ -30,7 +32,10 @@ import { registerFormSchema } from "./registerForm.utils";
 
 export const RegisterFormComponent: React.FC = () => {
   const { t } = useTranslation();
+  const { enqueueSnackbar } = useSnackbar();
+
   const registerMutation = useRegister();
+
   const {
     control,
     handleSubmit,
@@ -45,11 +50,20 @@ export const RegisterFormComponent: React.FC = () => {
     : null;
 
   const submitForm = handleSubmit((values): void => {
-    registerMutation.mutate({
-      login: values.login,
-      email: values.email,
-      password: values.password,
-    });
+    registerMutation.mutate(
+      {
+        login: values.login,
+        email: values.email,
+        password: values.password,
+      },
+      {
+        onSuccess: () => {
+          enqueueSnackbar(t("notifications.auth.registered"), {
+            variant: "success",
+          });
+        },
+      },
+    );
   });
 
   return (
@@ -123,11 +137,10 @@ export const RegisterFormComponent: React.FC = () => {
         control={control}
         name="password"
         render={({ field }) => (
-          <TextField
+          <PasswordField
             {...field}
             fullWidth
             required
-            type="password"
             autoComplete="new-password"
             label={t("auth.fields.password.label")}
             placeholder={t("auth.fields.password.placeholder")}
@@ -137,6 +150,8 @@ export const RegisterFormComponent: React.FC = () => {
                 ? t(getAuthValidationMessageKey(errors.password.message))
                 : undefined
             }
+            showPasswordLabel={t("auth.fields.password.show")}
+            hidePasswordLabel={t("auth.fields.password.hide")}
           />
         )}
       />
@@ -145,11 +160,10 @@ export const RegisterFormComponent: React.FC = () => {
         control={control}
         name="confirmPassword"
         render={({ field }) => (
-          <TextField
+          <PasswordField
             {...field}
             fullWidth
             required
-            type="password"
             autoComplete="new-password"
             label={t("auth.fields.confirmPassword.label")}
             placeholder={t("auth.fields.confirmPassword.placeholder")}
@@ -159,6 +173,8 @@ export const RegisterFormComponent: React.FC = () => {
                 ? t(getAuthValidationMessageKey(errors.confirmPassword.message))
                 : undefined
             }
+            showPasswordLabel={t("auth.fields.password.show")}
+            hidePasswordLabel={t("auth.fields.password.hide")}
           />
         )}
       />
@@ -166,7 +182,6 @@ export const RegisterFormComponent: React.FC = () => {
       <Button
         type="submit"
         variant="contained"
-        size="large"
         disabled={registerMutation.isPending}
         sx={{ justifySelf: "start" }}
       >

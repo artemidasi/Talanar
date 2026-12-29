@@ -1,12 +1,13 @@
 import { MemoryRouter } from "react-router";
 
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import { renderWithQuery } from "@/app/testing/renderWithQuery";
 
 import { audienceStore } from "@/entities/audience";
 import type { AuthUser } from "@/entities/auth";
+import { CHARACTER_STORAGE_KEY, characterStore } from "@/entities/character";
 import type { Session } from "@/entities/session";
 import { sessionApi } from "@/entities/session/api/session.api";
 
@@ -21,6 +22,8 @@ const authorizedUser: AuthUser = {
 
 afterEach(() => {
   audienceStore.setAudience("individual");
+  characterStore.characters = [];
+  window.localStorage.removeItem(CHARACTER_STORAGE_KEY);
   jest.restoreAllMocks();
 });
 
@@ -32,6 +35,7 @@ const existingSession: Session = {
   description: "Описание сессии",
   maxPlayers: 4,
   plannedSessions: 4,
+  players: [],
   startDate: "2027-02-01",
   endDate: "2027-04-01",
   createdAt: new Date().toISOString(),
@@ -71,8 +75,73 @@ describe("AccountPage", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Настройки аккаунта" }),
     ).toBeTruthy();
-    expect(screen.getByText("master@example.com")).toBeTruthy();
+
+    const loginField = screen.getByLabelText("Логин") as HTMLInputElement;
+    const emailField = screen.getByLabelText("Почта") as HTMLInputElement;
+
+    expect(loginField.value).toBe("master");
+    expect(loginField.disabled).toBe(true);
+    expect(emailField.value).toBe("master@example.com");
+    expect(emailField.disabled).toBe(true);
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Редактировать данные",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
     expect(screen.getByRole("button", { name: "Выйти" })).toBeTruthy();
+  });
+
+  it("shows and hides the password while typing", () => {
+    renderWithQuery(
+      <MemoryRouter initialEntries={["/account"]}>
+        <AccountPage />
+      </MemoryRouter>,
+    );
+
+    const passwordInput = screen.getByLabelText(/^Пароль/) as HTMLInputElement;
+    expect(passwordInput.type).toBe("password");
+
+    fireEvent.click(screen.getByRole("button", { name: "Показать пароль" }));
+    expect(passwordInput.type).toBe("text");
+
+    fireEvent.click(screen.getByRole("button", { name: "Скрыть пароль" }));
+    expect(passwordInput.type).toBe("password");
+  });
+
+  it("shows created characters in the characters section", () => {
+    characterStore.addCharacter({
+      name: "Лира Ветреная",
+      race: "elf",
+      characterClass: "ranger",
+      backstory: "Искательница приключений.",
+    });
+
+    renderWithQuery(
+      <MemoryRouter initialEntries={["/account"]}>
+        <AccountPage />
+      </MemoryRouter>,
+      { user: authorizedUser },
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "Персонажи" }));
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Персонажи" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { level: 4, name: "Лира Ветреная" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Эльф")).toBeTruthy();
+    expect(screen.getByText("Следопыт")).toBeTruthy();
+    expect(screen.getByText("Искательница приключений.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Создать персонажа" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Новый персонаж" }),
+    ).toBeTruthy();
   });
 
   it("switches between my adventures and my games sections", () => {
@@ -231,6 +300,98 @@ describe("AccountPage", () => {
     );
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
+      expect(screen.getByText("Изменения сохранены.")).toBeTruthy();
+    });
+  });
+
+  it("closes the create modal and shows a notification after creating a session", async () => {
+    jest.spyOn(sessionApi, "list").mockResolvedValue({ sessions: [] });
+    const createSpy = jest
+      .spyOn(sessionApi, "create")
+      .mockImplementation(async (payload) => ({
+        session: {
+          ...payload,
+          id: "new-session",
+          masterId: authorizedUser.id,
+          players: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      }));
+
+    renderWithQuery(
+      <MemoryRouter initialEntries={["/account"]}>
+        <AccountPage />
+      </MemoryRouter>,
+      { user: authorizedUser },
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "Мои приключения" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Создать" }));
+    fireEvent.click(screen.getByRole("button", { name: /Ваншот/ }));
+    fireEvent.change(screen.getByLabelText(/Название/), {
+      target: { value: "Новое приключение" },
+    });
+    fireEvent.change(screen.getByLabelText(/Дата начала/), {
+      target: { value: "2027-03-01" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Создать сессию" }));
+
+    await waitFor(() => {
+      expect(createSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Новое приключение" }),
+      );
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(screen.getByText("Сессия создана.")).toBeTruthy();
+    expect(screen.queryByText("Черновик сессии готов")).toBeNull();
+    expect(
+      await screen.findByRole("heading", {
+        level: 4,
+        name: "Новое приключение",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("deletes a session only after the second confirmation", async () => {
+    jest.spyOn(sessionApi, "list").mockResolvedValue({
+      sessions: [existingSession],
+    });
+    const removeSpy = jest
+      .spyOn(sessionApi, "remove")
+      .mockResolvedValue(undefined);
+
+    renderWithQuery(
+      <MemoryRouter initialEntries={["/account"]}>
+        <AccountPage />
+      </MemoryRouter>,
+      { user: authorizedUser },
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "Мои приключения" }));
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 4,
+        name: "Старое название",
+      }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Удалить" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(removeSpy).not.toHaveBeenCalled();
+    expect(within(dialog).getByText(/Старое название/)).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Удалить" }));
+
+    await waitFor(() => {
+      expect(removeSpy).toHaveBeenCalledWith(existingSession.id);
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(screen.getByText("Сессия удалена.")).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.queryByText("Старое название")).toBeNull();
     });
   });
 });

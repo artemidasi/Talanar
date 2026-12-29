@@ -20,5 +20,8 @@ export {
   CHARACTER_STORAGE_KEY,
 } from "./model/character.constants";
 
+export type { CharacterCardMetaItem } from "./ui";
+export { CharacterCardComponent, CharacterCardsGridComponent } from "./ui";
+
 export { CharacterStore, characterStore } from "./model/characterStore";
 export { useCharacterStore } from "./model/useCharacterStore.hooks";

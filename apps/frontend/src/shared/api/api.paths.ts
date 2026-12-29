@@ -26,6 +26,12 @@ export const API_PATHS = {
   /** `GET`: публичный список игровых сессий. Публичный: сессия не нужна. */
   PUBLIC_SESSIONS: SESSION_ROUTES.publicList,
 
-  /** `GET`: одна игровая сессия мастера по id. Нужна сессия. */
+  /** `GET`: публичная страница сессии по id. Публичный: сессия не нужна. */
+  SESSION_PUBLIC_DETAIL: SESSION_ROUTES.publicDetail,
+
+  /** `GET` / `PUT` / `DELETE`: сессия мастера по id. Нужна сессия. */
   SESSION_DETAIL: SESSION_ROUTES.detail,
+
+  /** `POST`: добавить игрока к сессии. Нужна сессия мастера. */
+  SESSION_PLAYERS: SESSION_ROUTES.players,
 } as const;

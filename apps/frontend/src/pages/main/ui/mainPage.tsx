@@ -32,12 +32,12 @@ export const MainPageComponent: React.FC = observer(() => {
           </Typography>
 
           <Typography color="text.secondary">{t("main.lead")}</Typography>
+
           {showStartButton && (
             <Button
               component={Link}
               to={ROUTES.account}
               variant="contained"
-              size="large"
               sx={{ mt: 3 }}
             >
               {t("main.start")}

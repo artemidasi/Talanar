@@ -54,7 +54,6 @@ export const HomeHeroComponent: React.FC = () => {
               component={Link}
               to={`${ROUTES.account}#my-adventures`}
               variant="contained"
-              size="large"
             >
               {t("home.hero.primaryCta")}
             </Button>
@@ -63,7 +62,6 @@ export const HomeHeroComponent: React.FC = () => {
               component={Link}
               to={`${ROUTES.account}#my-games`}
               variant="outlined"
-              size="large"
             >
               {t("home.hero.secondaryCta")}
             </Button>

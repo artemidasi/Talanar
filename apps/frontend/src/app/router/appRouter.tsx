@@ -7,6 +7,7 @@ import { AboutPage } from "@/pages/about";
 import { AccountPage } from "@/pages/account";
 import { AdventuresPage } from "@/pages/adventures";
 import { MainPage } from "@/pages/main";
+import { SessionPage } from "@/pages/session";
 
 import { ROUTES } from "@/shared/config";
 
@@ -20,6 +21,8 @@ export const AppRouter: React.FC = () => {
           <Route path={ROUTES.about} element={<AboutPage />} />
 
           <Route path={ROUTES.adventures} element={<AdventuresPage />} />
+
+          <Route path={ROUTES.sessionDetail} element={<SessionPage />} />
 
           <Route path={ROUTES.account} element={<AccountPage />} />
         </Route>

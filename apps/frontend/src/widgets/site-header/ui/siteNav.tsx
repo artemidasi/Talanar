@@ -14,6 +14,7 @@ import { MAIN_NAV } from "../model/nav.constants";
 
 export const SiteNavComponent: React.FC = observer(() => {
   const { t } = useTranslation();
+
   const { pathname } = useLocation();
   const { audience } = useAudience();
   const { user } = useAuthUser();
@@ -52,7 +53,7 @@ export const SiteNavComponent: React.FC = observer(() => {
             color="primary"
             sx={{
               minWidth: 0,
-              px: 2,
+              px: 1.5,
               color: isActive ? "primary.contrastText" : "text.secondary",
             }}
           >

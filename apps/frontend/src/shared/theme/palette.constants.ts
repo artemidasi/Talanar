@@ -40,8 +40,8 @@ export const NEUTRAL = {
 } as const;
 
 export const SEMANTIC_COLORS = {
-  success: "#7FAE8A",
+  success: "#2E7D4F",
   warning: "#D6A84B",
-  error: "#D27A73",
-  info: "#8CA7C9",
+  error: "#C94A45",
+  info: "#3B78B5",
 } as const;

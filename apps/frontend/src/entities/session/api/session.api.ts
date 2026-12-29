@@ -1,4 +1,5 @@
 import type {
+  AddSessionPlayerRequest,
   CreateSessionRequest,
   SessionResponse,
   SessionsResponse,
@@ -25,12 +26,31 @@ export const sessionApi = {
       url: API_PATHS.SESSION_DETAIL(sessionId),
     }),
 
+  publicDetail: (sessionId: string): Promise<SessionResponse> =>
+    apiService.publicGet<SessionResponse>({
+      url: API_PATHS.SESSION_PUBLIC_DETAIL(sessionId),
+    }),
+
   update: (
     sessionId: string,
     payload: UpdateSessionRequest,
   ): Promise<SessionResponse> =>
     apiService.put<SessionResponse, UpdateSessionRequest>({
       url: API_PATHS.SESSION_DETAIL(sessionId),
+      body: payload,
+    }),
+
+  remove: (sessionId: string): Promise<void> =>
+    apiService.delete<void>({
+      url: API_PATHS.SESSION_DETAIL(sessionId),
+    }),
+
+  addPlayer: (
+    sessionId: string,
+    payload: AddSessionPlayerRequest,
+  ): Promise<SessionResponse> =>
+    apiService.post<SessionResponse, AddSessionPlayerRequest>({
+      url: API_PATHS.SESSION_PLAYERS(sessionId),
       body: payload,
     }),
 };

@@ -1,1 +1,1 @@
-export { ROUTES } from "./routes.constants";
+export { getSessionDetailPath, ROUTES } from "./routes.constants";
