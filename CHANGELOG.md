@@ -1,3 +1,19 @@
+## [1.2.0](https://github.com/artemidasi/Talanar/compare/v1.1.1...v1.2.0) (2026-12-29)
+
+### Новые возможности
+
+* **backend:** добавить управление игровыми сессиями ([730e149](https://github.com/artemidasi/Talanar/commit/730e149423817b8dccb7d7e91d81886b72cedf49732eafff74a273dd94093748))
+* **contracts:** добавить контракт игровых сессий ([c7b148a](https://github.com/artemidasi/Talanar/commit/c7b148a4dd4164959afc056cacdc15ca0eb638faa48301fa49f4c3313e6c6886))
+* **frontend:** добавить управление сессиями мастера и обновить кабинет ([405bb32](https://github.com/artemidasi/Talanar/commit/405bb32ed6f7b349f0e4f9377c990b734b70a84be7062b2d400c4e94952c4b0e))
+
+### Исправления
+
+* **release:** подключить анализатор коммитов Conventional Commits ([a4306cf](https://github.com/artemidasi/Talanar/commit/a4306cf1aed98790a1797b234a24c362c307cb7c90408cd49226f04c28ab5b22))
+
+### Документация
+
+* обновить руководства по сессиям, базе и релизу ([3232322](https://github.com/artemidasi/Talanar/commit/3232322819c475ebf43fa21e414b1da271bcc8396e2da58e483d3a6a1f28c8e9))
+
 ## [1.1.1](https://github.com/artemidasi/Talanar/compare/v1.1.0...v1.1.1) (2026-12-28)
 
 ### Новые возможности
